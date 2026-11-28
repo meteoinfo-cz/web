@@ -2,6 +2,7 @@ import os
 import json
 import re
 import time
+import urllib.error
 import urllib.request
 
 
@@ -35,9 +36,9 @@ for m in mesta:
     if os.path.exists(cesta):
         existujici_obce.append((m["n"], m["la"], m["lo"], cesta))
 
-print(f"Nalezeno {len(existujici_obce)} obcí. Stahuji aktuální teploty po 80...")
+print(f"Nalezeno {len(existujici_obce)} obcí. Stahuji aktuální teploty po 100...")
 
-davka = 80
+davka = 100
 aktualizovano = 0
 
 for i in range(0, len(existujici_obce), davka):
@@ -50,35 +51,50 @@ for i in range(0, len(existujici_obce), davka):
         f"&current=temperature_2m,apparent_temperature"
     )
 
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "meteoinfo-updater/1.0"})
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            odpoved = json.loads(resp.read().decode('utf-8'))
+    odpoved = None
+    for pokus in range(4):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "meteoinfo-updater/1.0"})
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                odpoved = json.loads(resp.read().decode('utf-8'))
+            break
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                cekani = 15 * (pokus + 1)
+                print(f"Limit 429 u dávky {i}, čekám {cekani}s (pokus {pokus + 1}/4)...")
+                time.sleep(cekani)
+            else:
+                print(f"HTTP chyba u dávky {i}: {e}")
+                break
+        except Exception as e:
+            print(f"Chyba u dávky {i}: {e}")
+            break
 
-        if isinstance(odpoved, dict):
-            odpoved = [odpoved]
+    if odpoved is None:
+        continue
 
-        for idx, zaznam in enumerate(odpoved):
-            cur = zaznam.get("current", {})
-            t_real = cur.get("temperature_2m")
-            t_pocit = cur.get("apparent_temperature")
-            if t_real is None or t_pocit is None:
-                continue
+    if isinstance(odpoved, dict):
+        odpoved = [odpoved]
 
-            nazev, _, _, cesta = cast[idx]
-            with open(cesta, 'r', encoding='utf-8') as f:
-                html = f.read()
+    for idx, zaznam in enumerate(odpoved):
+        cur = zaznam.get("current", {})
+        t_real = cur.get("temperature_2m")
+        t_pocit = cur.get("apparent_temperature")
+        if t_real is None or t_pocit is None:
+            continue
 
-            html = re.sub(r'(<h2 id="mesto-hlavni-nazev"[^>]*>).*?(</h2>)', rf'\g<1>{nazev}\g<2>', html)
-            html = re.sub(r'(<div id="teplota-aktualni"[^>]*>).*?(</div>)', rf'\g<1>{format_teplota(t_real)}\g<2>', html)
-            html = re.sub(r'(<div id="teplota-pocitova"[^>]*>).*?(</div>)', rf'\g<1>Pocitová teplota: {format_teplota(t_pocit)}\g<2>', html)
+        nazev, _, _, cesta = cast[idx]
+        with open(cesta, 'r', encoding='utf-8') as f:
+            html = f.read()
 
-            with open(cesta, 'w', encoding='utf-8') as f:
-                f.write(html)
-            aktualizovano += 1
-    except Exception as e:
-        print(f"Chyba u dávky {i}: {e}")
+        html = re.sub(r'(<h2 id="mesto-hlavni-nazev"[^>]*>).*?(</h2>)', rf'\g<1>{nazev}\g<2>', html)
+        html = re.sub(r'(<div id="teplota-aktualni"[^>]*>).*?(</div>)', rf'\g<1>{format_teplota(t_real)}\g<2>', html)
+        html = re.sub(r'(<div id="teplota-pocitova"[^>]*>).*?(</div>)', rf'\g<1>Pocitová teplota: {format_teplota(t_pocit)}\g<2>', html)
 
-    time.sleep(0.3)
+        with open(cesta, 'w', encoding='utf-8') as f:
+            f.write(html)
+        aktualizovano += 1
+
+    time.sleep(1.0)
 
 print(f"Hotovo! Aktualizováno {aktualizovano} stránek.")
