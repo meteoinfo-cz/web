@@ -1,3 +1,43 @@
+import os
+import json
+import re
+import time
+import urllib.error
+import urllib.request
+
+
+def vytvor_slug(text):
+    text = text.lower()
+    mapa = {
+        'á': 'a', 'č': 'c', 'ď': 'd', 'é': 'e', 'ě': 'e',
+        'í': 'i', 'ň': 'n', 'ó': 'o', 'ř': 'r', 'š': 's',
+        'ť': 't', 'ú': 'u', 'ů': 'u', 'ý': 'y', 'ž': 'z'
+    }
+    for znak, nahrada in mapa.items():
+        text = text.replace(znak, nahrada)
+    text = re.sub(r'[^a-z0-9\s-]', '', text)
+    return re.sub(r'[\s-]+', '-', text).strip('-')
+
+
+def format_teplota(t):
+    val = round(t)
+    return f"+{val}°C" if val > 0 else f"{val}°C"
+
+
+with open('mesta.js', 'r', encoding='utf-8') as f:
+    obsah = f.read()
+
+mesta = json.loads(obsah[obsah.find('['):obsah.rfind(']') + 1])
+
+existujici_obce = []
+for m in mesta:
+    slug = vytvor_slug(m["n"])
+    cesta = os.path.join(slug, "index.html")
+    if os.path.exists(cesta):
+        existujici_obce.append((m["n"], m["la"], m["lo"], cesta))
+
+print(f"Nalezeno {len(existujici_obce)} obcí. Stahuji aktuální teploty po 100...", flush=True)
+
 davka = 100
 aktualizovano = 0
 
