@@ -5,7 +5,7 @@ on:
     branches:
       - master
     paths:
-      - 'clanky/*.html'
+      - 'clanky/**/*.html'
 
 jobs:
   notify-discord:
@@ -23,10 +23,9 @@ jobs:
           python3 - << 'EOF'
           import os, re, json, subprocess, urllib.request, html
 
-          # Zjistime pouze NOVĚ přidané HTML soubory ve složce clanky/ (ignoruje index.html)
           cmd = ["git", "diff", "--name-only", "--diff-filter=A", "HEAD~1", "HEAD", "--", "clanky/"]
           files = subprocess.check_output(cmd).decode("utf-8").splitlines()
-          files = [f for f in files if f.endswith(".html") and os.path.basename(f).lower() != "index.html"]
+          files = [f for f in files if f.endswith(".html")]
 
           if not files:
               print("Zadne nove clanky k odeslani.")
@@ -38,33 +37,32 @@ jobs:
               with open(filepath, "r", encoding="utf-8", errors="ignore") as f:
                   content = f.read()
 
-              # 1. Titulek (zkusí <h1>, pak <title>, nakonec název souboru)
               m_h1 = re.search(r"<h1[^>]*>(.*?)</h1>", content, re.S | re.I)
               m_title = re.search(r"<title[^>]*>(.*?)</title>", content, re.S | re.I)
-              raw_title = m_h1.group(1) if m_h1 else (m_title.group(1) if m_title else os.path.basename(filepath))
+              raw_title = m_h1.group(1) if m_h1 else (m_title.group(1) if m_title else os.path.basename(os.path.dirname(filepath)))
               title = re.sub(r"<[^>]+>", "", raw_title).strip()
               title = html.unescape(title)
 
-              # 2. Popis / perex (zkusí meta description nebo první <p>)
               m_desc = re.search(r'<meta[^>]+name=["\']description["\'][^>]+content=["\'](.*?)["\']', content, re.I)
               if not m_desc:
                   m_desc = re.search(r'<meta[^>]+content=["\'](.*?)["\'][^>]+name=["\']description["\']', content, re.I)
               m_p = re.search(r"<p[^>]*>(.*?)</p>", content, re.S | re.I)
-              raw_desc = m_desc.group(1) if m_desc else (m_p.group(1) if m_p else "Nový článek na webu MeteoInfo.cz")
+              raw_desc = m_desc.group(1) if m_desc else (m_p.group(1) if m_p else "Novy clanek na webu MeteoInfo.cz")
               desc = re.sub(r"<[^>]+>", "", raw_desc).strip()
               desc = html.unescape(desc)
               if len(desc) > 250:
                   desc = desc[:247] + "..."
 
-              # 3. Obrázek (zkusí og:image nebo první <img src="...">)
               m_og = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\'](.*?)["\']', content, re.I)
               m_img = re.search(r'<img[^>]+src=["\'](.*?)["\']', content, re.I)
               img_url = m_og.group(1) if m_og else (m_img.group(1) if m_img else "")
               if img_url and not img_url.startswith("http"):
                   img_url = "https://www.meteoinfo.cz/" + img_url.lstrip("./")
 
-              # 4. Odkaz na článek
-              article_url = f"https://www.meteoinfo.cz/{filepath}"
+              if filepath.endswith("/index.html"):
+                  article_url = f"https://www.meteoinfo.cz/{filepath[:-10]}"
+              else:
+                  article_url = f"https://www.meteoinfo.cz/{filepath}"
 
               embed = {
                   "title": title,
@@ -76,7 +74,7 @@ jobs:
                   embed["image"] = {"url": img_url}
 
               payload = {
-                  "content": "📰 **Nový článek na MeteoInfo.cz!**",
+                  "content": "Na MeteoInfo byl vydán nový článek! Běžte se na něj podívat.",
                   "allowed_mentions": {"parse": [], "roles": []},
                   "embeds": [embed]
               }
