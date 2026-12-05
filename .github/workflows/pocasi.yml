@@ -1,0 +1,31 @@
+name: Aktualizace teplot kazdou hodinu
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run updater
+        run: python3 -u aktualizator.py
+
+      - name: Commit and push changes
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add -A
+          if git diff --staged --quiet; then
+            echo "Žádné změny k uložení."
+          else
+            git commit -m "Aktualizace teplot"
+            git push
+          fi

@@ -1044,7 +1044,7 @@ body.light-mode {
 <div style="padding: 0px 12px 12px 5px; display: flex; align-items: center; justify-content: space-between; width: 100%; box-sizing: border-box;">
     <!-- Logo MeteoInfo -->
     <a href="https://www.meteoinfo.cz" style="display: inline-flex; align-items: center; gap: 12px; text-decoration: none;">
-        <img src="../../apple-touch-icon.png" alt="MI" style="width: 40px; height: 40px; object-fit: contain; border-radius: 8px;">
+        <img src="../../logo-cepice.png" alt="MI" style="width: 40px; height: 40px; object-fit: contain; border-radius: 8px;">
         <h1 style="margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; white-space: nowrap;">
             <span style="color: #38bdf8;">Meteo</span><span style="color: #38bdf8;">Info</span>
         </h1>
@@ -1292,6 +1292,18 @@ function toggleTheme() {
 <script>
     // 1. Zde si u fotek můžeš nastavit vlastní popisek, autor, datum a místo
     const detailyFotak = {
+        'fotka78': {
+            popisek: 'Mrazivé ráno před východem Slunce (78)',
+            autor: 'Vivi',
+            datum: '25. 11. 2026',
+            misto: 'Olomouc'
+        },
+        'fotka77': {
+            popisek: 'Mlhovina v Orionu (77)',
+            autor: 'Pavel Čalkovský',
+            datum: '21. 11. 2026',
+            misto: 'Rousínov'
+        },
         'fotka76': {
             popisek: 'Slunce (76)',
             autor: 'Pavel Čalkovský',
@@ -1752,7 +1764,7 @@ function toggleTheme() {
 
     // 2. Automaticky vytvoříme seznam všech složek od 1 do 33
     const slozky = [];
-    for (let i = 1; i <= 76; i++) {
+    for (let i = 1; i <= 78; i++) {
         let nazevSlozky = 'fotka' + i;
         
         let info = detailyFotak[nazevSlozky] || {
