@@ -1090,7 +1090,22 @@ body.light-mode {
         <h1 style="margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; white-space: nowrap; color: #38bdf8;">MeteoInfo</h1>
     </a>
 
-    <!-- Zelené tlačítko Stáhnout (trvale zobrazené a napojené na PWA skript) -->
+    <!-- Čtvereček Info -->
+    <button type="button" id="pwa-info-btn" onclick="var box = document.getElementById('pwa-info-box'); box.style.display = (box.style.display === 'block') ? 'none' : 'block'; event.stopPropagation();" onmouseover="this.style.backgroundColor='#1e2f4d'; this.style.borderColor='#38bdf8';" onmouseout="this.style.backgroundColor='#162238'; this.style.borderColor='#2b4166';" style="display: flex; align-items: center; justify-content: center; width: 27px; height: 27px; margin-left: auto; margin-right: 6px; background: #162238; color: #38bdf8; border: 1px solid #2b4166; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 13px; transition: all 0.2s;" title="Informace ke stažení">
+        i
+    </button>
+
+    <!-- Vysouvací okénko s textem -->
+    <div id="pwa-info-box" onclick="event.stopPropagation();" style="display: none; position: fixed; top: 55px; right: 20px; width: 290px; background: #0d1525; border: 1px solid #2b4166; border-radius: 8px; padding: 12px 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.8); z-index: 99999; color: #e2e8f0; font-size: 12px; line-height: 1.5; text-align: left;">
+        <p style="margin: 0 0 8px 0;">
+            <strong style="color: #ffffff;">Mějte MeteoInfo vždy po ruce na ploše mobilu.</strong> Získáte tak bleskový přístup k aktuálnímu počasí, radaru i webkamerám jedním klepnutím.
+        </p>
+        <p style="margin: 0; padding-top: 8px; border-top: 1px solid #1e293b; color: #94a3b8; font-size: 11px;">
+            <em>Tip: Pro instalaci doporučujeme použít prohlížeč <strong style="color: #38bdf8;">Google Chrome</strong> (na Androidu) nebo <strong style="color: #38bdf8;">Safari</strong> (na iPhonu), protože některé jiné prohlížeče stažení aplikace nepodporují.</em>
+        </p>
+    </div>
+
+    <!-- Zelené tlačítko Stáhnout -->
     <button id="install-btn" onmouseover="this.style.backgroundColor='#2ea043';" onmouseout="this.style.backgroundColor='#238636';" style="display: flex; align-items: center; gap: 5px; padding: 6px 12px; background: #238636; color: #ffffff; border: none; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 12px; transition: background-color 0.2s;" title="Stáhnout aplikaci">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -1099,7 +1114,15 @@ body.light-mode {
         </svg>
         <span>Stáhnout</span>
     </button>
+
 </div>
+
+<script>
+  document.addEventListener('click', function() {
+    var box = document.getElementById('pwa-info-box');
+    if (box) box.style.display = 'none';
+  });
+</script>
 
 <!-- HLAVNÍ PANEL S DLAŽDICEMI (zcela hranatý, bez zaoblení) -->
 <header id="main-header" style="display: flex; align-items: stretch; justify-content: space-between; gap: 6px; padding: 0 2px; background-color: var(--bg-card, #0d1117); border-bottom: 0px solid var(--border-color, #21262d); border-top: 0px solid var(--border-color, #21262d); width: 100%; box-sizing: border-box; flex-wrap: nowrap; height: 52px; margin-bottom: 15px; border-radius: 0px;">
