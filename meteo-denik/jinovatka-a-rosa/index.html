@@ -362,7 +362,7 @@ header {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: wrap !important;
-    align-items: center !important;
+    align-items: flex-start !important;
     justify-content: space-between !important;
     gap: 0px !important;
     padding: 0px !important;
@@ -459,7 +459,7 @@ header {
     background-color: #30363d !important;
   }
 
-  /* Skrytí ostatních ve výchozím stavu (včetně položky Aktualizace uvnitř desktop-only-menu) */
+  /* Skrytí ostatních ve výchozím stavu */
   #main-header > div > a:not([href*="o-webu"]):not([href*="meteoradar"]),
   #main-header > div > select,
   #main-header > div > button#theme-button,
@@ -471,6 +471,7 @@ header {
   #main-header.open > div {
     display: flex !important;
     flex-wrap: wrap !important;
+    align-items: flex-start !important;
   }
 
   #main-header.open > div > div:first-child,
@@ -486,7 +487,7 @@ header {
     height: 44px !important;
   }
 
-  /* Běžná tlačítka v rozbaleném menu (výška 44px) */
+  /* Běžná tlačítka v rozbaleném menu (Články, Meteo deník, Astro, Fotky, Přátelé, Webkamery) */
   #main-header.open > div > a:not([href*="o-webu"]):not([href*="meteoradar"]) {
     display: flex !important;
     flex: 0 0 50% !important;
@@ -506,30 +507,32 @@ header {
     order: 10 !important;
   }
 
-  /* Speciální zobrazení tlačítka Aktualizace (vyttažené z dropdown kontejneru ven do mřížky) */
+  /* Sloupec pro Aktualizace + Počasí pro weby pod sebou vlevo dole */
   #main-header.open .desktop-only-menu {
     display: flex !important;
+    flex-direction: column !important;
     flex: 0 0 50% !important;
     width: 50% !important;
-    height: 44px !important;
+    height: auto !important;
     position: static !important;
-    order: 10 !important;
+    order: 11 !important;
   }
 
   #main-header.open .desktop-only-menu button#arrow-vice,
   #main-header.open .desktop-only-menu button[onclick*="arrow-vice"] {
-    display: none !important; /* Skryjeme původní tlačítko "Více" */
+    display: none !important;
   }
 
   #main-header.open .desktop-only-menu #dropdown-menu-vice {
     display: flex !important;
+    flex-direction: column !important;
     position: static !important;
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
     padding: 0 !important;
     width: 100% !important;
-    height: 44px !important;
+    height: auto !important;
     min-width: unset !important;
     z-index: auto !important;
   }
@@ -549,10 +552,11 @@ header {
     color: var(--text-main, #c9d1d9) !important;
     text-decoration: none !important;
     box-sizing: border-box !important;
-    padding: 0 !important;
+    padding: 0 8px !important;
+    white-space: nowrap !important;
   }
 
-  /* Tlačítko tématu (výška 44px) */
+  /* Tlačítko tématu (slunce) – na konec, aby sedělo přímo pod Webkamerami */
   #main-header.open > div > button#theme-button {
     display: flex !important;
     flex: 0 0 50% !important;
@@ -565,7 +569,7 @@ header {
     border-right: 1px solid var(--border-inner, #30363d) !important;
     background-color: var(--bg-inner, #21262d) !important;
     box-sizing: border-box !important;
-    order: 11 !important;
+    order: 12 !important;
   }
 
   /* Úplné skrytí selectu Více na mobilu */
@@ -1117,6 +1121,14 @@ body.light-mode {
             Aktualizace
         </a>
 
+        <!-- Položka: Počasí pro weby -->
+        <a href="https://www.meteoinfo.cz/pocasi-pro-weby/" 
+           onmouseover="this.style.backgroundColor='#30363d';" 
+           onmouseout="this.style.backgroundColor='transparent';" 
+           style="display: block; padding: 10px 14px; color: var(--text-main, #f8fafc); font-size: 13px; font-weight: 600; text-decoration: none; border-radius: 6px; transition: background-color 0.2s;">
+            Počasí pro weby
+        </a>
+
         <!-- Sem můžeš v budoucnu jednoduše přidat další tlačítka pod sebe: -->
         <!-- 
         <a href="https://www.meteoinfo.cz/dalsi-stranka/" 
@@ -1299,22 +1311,30 @@ function toggleTheme() {
 
     </script>
 
+<!-- JavaScript pro automatické vygenerování patičky -->
 <script>
+const footer = document.createElement('div');
+footer.className = 'card';
+footer.style.maxWidth = '20000px';
+footer.style.width = '100%';
+footer.style.margin = '25px auto 0px auto';
+footer.style.boxSizing = 'border-box';
+footer.style.padding = '20px';
+footer.style.color = '#8b949e';
+footer.style.fontSize = '1rem';
+footer.style.display = 'flex';
+footer.style.alignItems = 'center';
+footer.style.justifyContent = 'space-between';
+footer.style.flexWrap = 'wrap';
+footer.style.gap = '12px';
 
-    // Vytvoření a vložení patičky na konec stránky
-    const footer = document.createElement('div');
-    footer.className = 'card';
-    footer.style.maxWidth = '20000px';
-    footer.style.width = '100%';
-    footer.style.margin = '25px auto 0px auto';
-    footer.style.boxSizing = 'border-box';
-    footer.style.textAlign = 'center';
-    footer.style.padding = '20px';
-    footer.style.color = '#8b949e';
-    footer.style.fontSize = '1rem';
-    footer.innerHTML = '© 2026 MeteoInfo - Všechna práva vyhrazena';
+footer.innerHTML = `
+  <a href="https://www.meteoinfo.cz/pocasi-pro-weby/" style="color: var(--text-accent, #38bdf8); text-decoration: none; font-weight: 600;">Počasí pro weby</a>
+  <span style="flex: 1; text-align: center;">© 2026 MeteoInfo - Všechna práva vyhrazena</span>
+  <span style="width: 110px;"></span>
+`;
 
-    document.body.appendChild(footer);
+document.body.appendChild(footer);
 </script>
 
 <script>
