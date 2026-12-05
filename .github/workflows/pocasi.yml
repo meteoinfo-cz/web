@@ -1,4 +1,4 @@
-name: Aktualizace teplot kazdou hodinu
+name: Aktualizace teplot kazdou pulhodinu
 
 on:
   schedule:
