@@ -1285,7 +1285,6 @@ function toggleTheme() {
             iframe.src = src + '&m=' + model;
         }
 
-    // Vytvoření a vložení patičky na konec stránky
     const footer = document.createElement('div');
     footer.className = 'card';
     footer.style.maxWidth = '20000px';
@@ -1296,8 +1295,18 @@ function toggleTheme() {
     footer.style.padding = '20px';
     footer.style.color = '#8b949e';
     footer.style.fontSize = '1rem';
-    footer.innerHTML = '© 2026 MeteoInfo - Všechna práva vyhrazena';
+    footer.style.display = 'flex';
+    footer.style.alignItems = 'center';
+    footer.style.justifyContent = 'space-between';
+    footer.style.flexWrap = 'wrap';
+    footer.style.gap = '12px';
 
+footer.innerHTML = `
+  <a href="https://www.meteoinfo.cz/pocasi-pro-weby/" style="color: var(--text-accent, #38bdf8); text-decoration: none; font-weight: 600;">Počasí pro weby</a>
+  <span style="flex: 1; text-align: center;">© 2026 MeteoInfo - Všechna práva vyhrazena</span>
+  <span style="width: 110px;"></span>
+`;
+    
     document.body.appendChild(footer);
 </script>
 
