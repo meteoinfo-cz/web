@@ -74,7 +74,7 @@ jobs:
                   embed["image"] = {"url": img_url}
 
               payload = {
-                  "content": "Na MeteoInfo byl vydán nový článek! Běžte se na něj podívat.",
+                  "content": "Na MeteoInfo byl vydán nový článek! Koukněte na to.",
                   "allowed_mentions": {"parse": [], "roles": []},
                   "embeds": [embed]
               }
