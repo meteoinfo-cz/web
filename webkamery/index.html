@@ -1402,6 +1402,12 @@ document.body.appendChild(footer);
 
 <div style="margin: 0; background-color: var(--box-bg); font-family: sans-serif; transition: background-color 0.3s ease;">
 
+    <style>
+        .camera-link:hover {
+            text-decoration: none !important;
+        }
+    </style>
+
     <!-- Hlavní obalová sekce s nulovým horním odsazením pro dokonalé přitažení k vršku -->
 <section class="weather-cameras-section" style="padding: 0 0 20px 0; width: 100%; box-sizing: border-box; background-color: transparent;">
     <div style="background-color: var(--box-bg); border: 1px solid var(--box-border); border-radius: 16px; padding: 30px; width: 100%; max-width: 100%; box-sizing: border-box; box-shadow: 0 10px 25px rgba(0,0,0,0.1); transition: background-color 0.3s ease, border-color 0.3s ease;">
@@ -1428,26 +1434,188 @@ document.body.appendChild(footer);
 <!-- Skript pro generování a načítání kamer -->
 <script>
     var mestaKamery = [
-        { id: 'cam-brno', name: 'Brno', folder: 'data_brno', url: 'https://www.meteoinfo.cz/webkamery/brno/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=brno&range=6' },
-        { id: 'cam-cb', name: 'České Budějovice', folder: 'data_ceske_budejovice', url: 'https://www.meteoinfo.cz/webkamery/ceske-budejovice/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=ceske_budejovice&range=6' },
-        { id: 'cam-hk', name: 'Hradec Králové', folder: 'data_hradec_kralove', url: 'https://www.meteoinfo.cz/webkamery/hradec-kralove/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=hradec_kralove&range=6' },
-        { id: 'cam-kv', name: 'Karlovy Vary', folder: 'data_lkkv', url: 'https://www.meteoinfo.cz/webkamery/karlovy-vary/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=lkkv&range=6' },
-        { id: 'cam-lb', name: 'Liberec', folder: 'data_lklb', url: 'https://www.meteoinfo.cz/webkamery/liberec/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=lklb&range=6' },
-        { id: 'cam-ostrava', name: 'Ostrava - Poruba', folder: 'data_ostrava_poruba', url: 'https://www.meteoinfo.cz/webkamery/ostrava-poruba/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=ostrava_poruba&range=6' },
-        { id: 'cam-plzen', name: 'Plzeň - Mikulka', folder: 'data_plzen2', url: 'https://www.meteoinfo.cz/webkamery/plzen-mikulka/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=plzen2&range=6' },
-        { id: 'cam-praha', name: 'Praha - Libuš', folder: 'data_praha_libus2', url: 'https://www.meteoinfo.cz/webkamery/praha-libus/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=praha_libus2&range=6' },
-        { id: 'cam-usti', name: 'Ústí nad Labem', folder: 'data_ustinadlabem', url: 'https://www.meteoinfo.cz/webkamery/usti-nad-labem/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=ustinadlabem&range=6' }
+        { id: 'cam-brno', name: 'Brno', folder: 'data_brno', url: 'https://www.meteoinfo.cz/webkamery/brno/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=brno&range=6', sourceName: 'ČHMÚ' },
+        { id: 'cam-cb', name: 'České Budějovice', folder: 'data_ceske_budejovice', url: 'https://www.meteoinfo.cz/webkamery/ceske-budejovice/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=ceske_budejovice&range=6', sourceName: 'ČHMÚ' },
+        { id: 'cam-hk', name: 'Hradec Králové', folder: 'data_hradec_kralove', url: 'https://www.meteoinfo.cz/webkamery/hradec-kralove/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=hradec_kralove&range=6', sourceName: 'ČHMÚ' },
+        {
+            id: 'cam-jihlava',
+            name: 'Jihlava',
+            imageUrl: 'https://www.webcamlive.cz/camera_image.php?idCamera=717',
+            url: 'https://www.webcamlive.cz/cs/webkamera/mesto-jihlava-masarykovo-namesti/717',
+            sourceUrl: 'https://www.webcamlive.cz/cs/',
+            archiveUrl: 'https://www.webcamlive.cz/cs/webkamera/mesto-jihlava-masarykovo-namesti/717',
+            sourceName: 'WebCamLive.cz'
+        },
+        { id: 'cam-kv', name: 'Karlovy Vary', folder: 'data_lkkv', url: 'https://www.meteoinfo.cz/webkamery/karlovy-vary/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=lkkv&range=6', sourceName: 'ČHMÚ' },
+        { id: 'cam-lb', name: 'Liberec', folder: 'data_lklb', url: 'https://www.meteoinfo.cz/webkamery/liberec/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=lklb&range=6', sourceName: 'ČHMÚ' },
+        {
+            id: 'cam-olomouc-horni-namesti',
+            name: 'Olomouc - Horní náměstí',
+            imageUrl: 'https://www.webcamlive.cz/camera_image.php?idCamera=195',
+            url: 'https://www.webcamlive.cz/cs/webkamera/mesto-olomouc-horni-namesti/195',
+            sourceUrl: 'https://www.webcamlive.cz/cs/',
+            archiveUrl: 'https://www.webcamlive.cz/cs/webkamera/mesto-olomouc-horni-namesti/195',
+            sourceName: 'WebCamLive.cz'
+        },
+        { id: 'cam-ostrava', name: 'Ostrava - Poruba', folder: 'data_ostrava_poruba', url: 'https://www.meteoinfo.cz/webkamery/ostrava-poruba/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=ostrava_poruba&range=6', sourceName: 'ČHMÚ' },
+        {
+            id: 'cam-pardubice-trida-miru',
+            name: 'Pardubice - Třída Míru',
+            imageUrl: 'https://www.webcamlive.cz/camera_image.php?idCamera=938',
+            url: 'https://www.webcamlive.cz/cs/webkamera/mesto-pardubice-trida-miru/938',
+            sourceUrl: 'https://www.webcamlive.cz/cs/',
+            archiveUrl: 'https://www.webcamlive.cz/cs/webkamera/mesto-pardubice-trida-miru/938',
+            sourceName: 'WebCamLive.cz'
+        },
+        { id: 'cam-plzen', name: 'Plzeň - Mikulka', folder: 'data_plzen2', url: 'https://www.meteoinfo.cz/webkamery/plzen-mikulka/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=plzen2&range=6', sourceName: 'ČHMÚ' },
+        { id: 'cam-praha', name: 'Praha - Libuš', folder: 'data_praha_libus2', url: 'https://www.meteoinfo.cz/webkamery/praha-libus/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=praha_libus2&range=6', sourceName: 'ČHMÚ' },
+        { id: 'cam-usti', name: 'Ústí nad Labem', folder: 'data_ustinadlabem', url: 'https://www.meteoinfo.cz/webkamery/usti-nad-labem/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=ustinadlabem&range=6', sourceName: 'ČHMÚ' }
     ];
 
     var horyKamery = [
-        { id: 'cam-churanov', name: 'Churáňov', folder: 'data_churanov', url: 'https://www.meteoinfo.cz/webkamery/churanov/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=churanov&range=6' },
-        { id: 'cam-javorovy', name: 'Javorový vrch', folder: 'data_javorovy', url: 'https://www.meteoinfo.cz/webkamery/javorovy-vrch/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=javorovy&range=6' },
-        { id: 'cam-libin', name: 'Libín Prachatice', folder: 'data_libinprach', url: 'https://www.meteoinfo.cz/webkamery/libin-prachatice/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=libinprach&range=6' },
-        { id: 'cam-lucni', name: 'Luční bouda', folder: 'data_lucnibouda', url: 'https://www.meteoinfo.cz/webkamery/lucni-bouda/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=lucnibouda&range=6' },
-        { id: 'cam-lysa', name: 'Lysá hora', folder: 'data_lysa_hora1', url: 'https://www.meteoinfo.cz/webkamery/lysa-hora/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=lysa_hora1&range=6' },
-        { id: 'cam-medenec', name: 'Měděnec', folder: 'data_medenec', url: 'https://www.meteoinfo.cz/webkamery/medenec/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=medenec&range=6' },
-        { id: 'cam-snezka', name: 'Sněžka', folder: 'data_snezka', url: 'https://www.meteoinfo.cz/webkamery/snezka/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=snezka&range=6' },
-        { id: 'cam-serak', name: 'Šerák', folder: 'data_serak', url: 'https://www.meteoinfo.cz/webkamery/serak/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=serak&range=6' }
+        {
+            id: 'cam-bozi-dar',
+            name: 'Boží Dar',
+            imageUrl: 'https://www.webcamlive.cz/camera_image.php?idCamera=958',
+            url: 'https://www.meteoinfo.cz/webkamery/bozi-dar/',
+            sourceUrl: 'https://www.webcamlive.cz/cs/',
+            archiveUrl: 'https://www.webcamlive.cz/cs/webkamera/obec-bozi-dar-vyhlidka/958',
+            sourceName: 'WebCamLive.cz'
+        },
+        {
+            id: 'cam-cervenohorske-sedlo-sjezdovka',
+            name: 'Červenohorské sedlo - sjezdovka',
+            imageUrl: 'https://www.webcamlive.cz/camera_image.php?idCamera=564',
+            url: 'https://www.meteoinfo.cz/webkamery/cervenohorske-sedlo-sjezdovka/',
+            sourceUrl: 'https://www.webcamlive.cz/cs/',
+            archiveUrl: 'https://www.webcamlive.cz/cs/webkamera/cervenohorske-sedlo-sjezdovka-spojka/564',
+            sourceName: 'WebCamLive.cz'
+        },
+        {
+            id: 'cam-destne-v-orlickych-horach',
+            name: 'Deštné v Orlických horách',
+            imageUrl: 'https://www.webcamlive.cz/camera_image.php?idCamera=343',
+            url: 'https://www.meteoinfo.cz/webkamery/destne-v-orlickych-horach/',
+            sourceUrl: 'https://www.webcamlive.cz/cs/',
+            archiveUrl: 'https://www.webcamlive.cz/cs/webkamera/destne-v-orlickych-horach-marta-i/343',
+            sourceName: 'WebCamLive.cz'
+        },
+        {
+            id: 'cam-horska-kvilda',
+            name: 'Horská Kvilda',
+            imageUrl: 'https://www.webcamlive.cz/camera_image.php?idCamera=894',
+            url: 'https://www.meteoinfo.cz/webkamery/horska-kvilda/',
+            sourceUrl: 'https://www.webcamlive.cz/cs/',
+            archiveUrl: 'https://www.webcamlive.cz/cs/webkamera/obec-horska-kvilda-pension-helena-honesova/894',
+            sourceName: 'WebCamLive.cz'
+        },
+        { id: 'cam-churanov', name: 'Churáňov', folder: 'data_churanov', url: 'https://www.meteoinfo.cz/webkamery/churanov/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=churanov&range=6', sourceName: 'ČHMÚ' },
+        { id: 'cam-javorovy', name: 'Javorový vrch', folder: 'data_javorovy', url: 'https://www.meteoinfo.cz/webkamery/javorovy-vrch/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=javorovy&range=6', sourceName: 'ČHMÚ' },
+        {
+            id: 'cam-skiareal-klinovec-sjezdovka',
+            name: 'Skiareál Klínovec - sjezdovka',
+            imageUrl: 'https://www.webcamlive.cz/camera_image.php?idCamera=376',
+            url: 'https://www.meteoinfo.cz/webkamery/skiareal-klinovec-sjezdovka/',
+            sourceUrl: 'https://www.webcamlive.cz/cs/',
+            archiveUrl: 'https://www.webcamlive.cz/cs/webkamera/skiareal-klinovec-sjezdovka-jachymovska-lanovka-prima-express/376',
+            sourceName: 'WebCamLive.cz'
+        },
+        {
+            id: 'cam-kvilda-sjezdovka',
+            name: 'Kvilda - sjezdovka',
+            imageUrl: 'https://www.webcamlive.cz/camera_image.php?idCamera=342',
+            url: 'https://www.meteoinfo.cz/webkamery/kvilda-sjezdovka/',
+            sourceUrl: 'https://www.webcamlive.cz/cs/',
+            archiveUrl: 'https://www.webcamlive.cz/cs/webkamera/obec-kvilda-sjezdovka/342',
+            sourceName: 'WebCamLive.cz'
+        },
+        {
+            id: 'cam-labska-bouda',
+            name: 'Labská bouda',
+            imageUrl: 'https://www.webcamlive.cz/camera_image.php?idCamera=1033',
+            url: 'https://www.meteoinfo.cz/webkamery/labska-bouda/',
+            sourceUrl: 'https://www.webcamlive.cz/cs/',
+            archiveUrl: 'https://www.webcamlive.cz/cs/webkamera/labska-bouda-snezne-jamy-vysoke-kolo/1033',
+            sourceName: 'WebCamLive.cz'
+        },
+        {
+            id: 'cam-lazensky-vrch-sjezdovka',
+            name: 'Lázeňský vrch - sjezdovka',
+            imageUrl: 'https://www.webcamlive.cz/camera_image.php?idCamera=168',
+            url: 'https://www.meteoinfo.cz/webkamery/lazensky-vrch-sjezdovka/',
+            sourceUrl: 'https://www.webcamlive.cz/cs/',
+            archiveUrl: 'https://www.webcamlive.cz/cs/webkamera/skiareal-lazensky-vrch-sjezdovka/168',
+            sourceName: 'WebCamLive.cz'
+        },
+        { id: 'cam-libin', name: 'Libín Prachatice', folder: 'data_libinprach', url: 'https://www.meteoinfo.cz/webkamery/libin-prachatice/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=libinprach&range=6', sourceName: 'ČHMÚ' },
+        { id: 'cam-lucni', name: 'Luční bouda', folder: 'data_lucnibouda', url: 'https://www.meteoinfo.cz/webkamery/lucni-bouda/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=lucnibouda&range=6', sourceName: 'ČHMÚ' },
+        {
+            id: 'cam-osada-jizerka',
+            name: 'Osada Jizerka',
+            imageUrl: 'https://www.webcamlive.cz/camera_image.php?idCamera=874',
+            url: 'https://www.meteoinfo.cz/webkamery/osada-jizerka/',
+            sourceUrl: 'https://www.webcamlive.cz/cs/',
+            archiveUrl: 'https://www.webcamlive.cz/cs/webkamera/osada-jizerka-jerabkovna/874',
+            sourceName: 'WebCamLive.cz'
+        },
+        { id: 'cam-lysa', name: 'Lysá hora', folder: 'data_lysa_hora1', url: 'https://www.meteoinfo.cz/webkamery/lysa-hora/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=lysa_hora1&range=6', sourceName: 'ČHMÚ' },
+        { id: 'cam-medenec', name: 'Měděnec', folder: 'data_medenec', url: 'https://www.meteoinfo.cz/webkamery/medenec/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=medenec&range=6', sourceName: 'ČHMÚ' },
+        {
+            id: 'cam-praded-vysilac',
+            name: 'Praděd - Vysílač',
+            imageUrl: 'https://www.webcamlive.cz/camera_image.php?idCamera=913',
+            url: 'https://www.meteoinfo.cz/webkamery/praded-vysilac/',
+            sourceUrl: 'https://www.webcamlive.cz/cs/',
+            archiveUrl: 'https://www.webcamlive.cz/cs/webkamera/praded-vysilac-hlavni-vchod/913',
+            sourceName: 'WebCamLive.cz'
+        },
+        {
+            id: 'cam-rokytnice-nad-jizerou',
+            name: 'Rokytnice nad Jizerou',
+            imageUrl: 'https://www.webcamlive.cz/camera_image.php?idCamera=316',
+            url: 'https://www.meteoinfo.cz/webkamery/rokytnice-nad-jizerou/',
+            sourceUrl: 'https://www.webcamlive.cz/cs/',
+            archiveUrl: 'https://www.webcamlive.cz/cs/webkamera/mesto-rokytnice-nad-jizerou-lysa-hora-pohled-na-zapad/316',
+            sourceName: 'WebCamLive.cz'
+        },
+        { id: 'cam-snezka', name: 'Sněžka', folder: 'data_snezka', url: 'https://www.meteoinfo.cz/webkamery/snezka/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=snezka&range=6', sourceName: 'ČHMÚ' },
+        {
+            id: 'cam-skiareal-trojak',
+            name: 'Skiareál Troják',
+            imageUrl: 'https://www.webcamlive.cz/camera_image.php?idCamera=19',
+            url: 'https://www.meteoinfo.cz/webkamery/skiareal-trojak/',
+            sourceUrl: 'https://www.webcamlive.cz/cs/',
+            archiveUrl: 'https://www.webcamlive.cz/cs/webkamera/skiareal-trojak-maruska-panorama/19',
+            sourceName: 'WebCamLive.cz'
+        },
+        {
+            id: 'cam-spicak-pancir',
+            name: 'Špičák - Pancíř',
+            imageUrl: 'https://www.webcamlive.cz/camera_image.php?idCamera=339',
+            url: 'https://www.meteoinfo.cz/webkamery/spicak-pancir/',
+            sourceUrl: 'https://www.webcamlive.cz/cs/',
+            archiveUrl: 'https://www.webcamlive.cz/cs/webkamera/spicak-pancir/339',
+            sourceName: 'WebCamLive.cz'
+        },
+        { id: 'cam-serak', name: 'Šerák', folder: 'data_serak', url: 'https://www.meteoinfo.cz/webkamery/serak/', sourceUrl: 'https://produkty.chmi.cz/webkamery/webcamDetail.php?cam=serak&range=6', sourceName: 'ČHMÚ' },
+        {
+            id: 'cam-spindleruv-mlyn-bedrichov',
+            name: 'Špindlerův Mlýn - Bedřichov',
+            imageUrl: 'https://www.webcamlive.cz/camera_image.php?idCamera=862',
+            url: 'https://www.meteoinfo.cz/webkamery/spindleruv-mlyn-bedrichov/',
+            sourceUrl: 'https://www.webcamlive.cz/cs/',
+            archiveUrl: 'https://www.webcamlive.cz/cs/webkamera/mesto-spindleruv-mlyn-bedrichov/862',
+            sourceName: 'WebCamLive.cz'
+        },
+        {
+            id: 'cam-zelezna-ruda',
+            name: 'Železná Ruda',
+            imageUrl: 'https://www.webcamlive.cz/camera_image.php?idCamera=338',
+            url: 'https://www.meteoinfo.cz/webkamery/zelezna-ruda/',
+            sourceUrl: 'https://www.webcamlive.cz/cs/',
+            archiveUrl: 'https://www.webcamlive.cz/cs/webkamera/mesto-zelezna-ruda/338',
+            sourceName: 'WebCamLive.cz'
+        }
     ];
 
     function renderGrid(containerId, items) {
@@ -1456,21 +1624,40 @@ document.body.appendChild(footer);
         
         var html = '';
         items.forEach(function(cam) {
+            var targetAttr = cam.url.startsWith('http') && cam.url.indexOf('meteoinfo.cz') === -1 ? ' target="_blank" rel="noopener"' : '';
+            var extraLinks = cam.archiveUrl
+                ? ` | <a href="${cam.archiveUrl}" target="_blank" rel="noopener" class="camera-link" style="color: var(--btn-text); text-decoration: underline;">Archiv</a>`
+                : '';
+
             html += `
                 <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; transition: background-color 0.3s ease, border-color 0.3s ease;">
-                    <a href="${cam.url}" style="text-decoration: none; display: block;">
+                    <a href="${cam.url}"${targetAttr} style="text-decoration: none; display: block;">
                         <div id="${cam.id}" style="height: 240px; background-size: cover; background-position: center; background-color: var(--card-bg);"></div>
                     </a>
                     <div style="padding: 15px; background-color: var(--card-bg);">
-                        <a href="${cam.url}" style="color: var(--text-main); text-decoration: none; font-weight: bold; font-size: 1.05rem;">${cam.name}</a>
+                        <a href="${cam.url}"${targetAttr} style="color: var(--text-main); text-decoration: none; font-weight: bold; font-size: 1.05rem;">${cam.name}</a>
                         <div style="margin-top: 6px; font-size: 0.85rem; color: var(--text-sub);">
-                            Zdroj dat: <a href="${cam.sourceUrl}" target="_blank" rel="noopener" style="color: var(--btn-text); text-decoration: underline;">ČHMÚ</a>
+                            Zdroj dat: <a href="${cam.sourceUrl}" target="_blank" rel="noopener" class="camera-link" style="color: var(--btn-text); text-decoration: underline;">${cam.sourceName}</a>${extraLinks}
                         </div>
                     </div>
                 </div>
             `;
         });
         container.innerHTML = html;
+    }
+
+    function loadDirectImage(elementId, baseImageUrl) {
+        var element = document.getElementById(elementId);
+        if (!element) return;
+
+        var separator = baseImageUrl.indexOf('?') === -1 ? '?' : '&';
+        var imageUrl = baseImageUrl + separator + 't=' + new Date().getTime();
+
+        var imgLoader = new Image();
+        imgLoader.onload = function() {
+            element.style.backgroundImage = "url('" + imageUrl + "')";
+        };
+        imgLoader.src = imageUrl;
     }
 
     function loadCameraWithFallback(elementId, folderName, minutesAgo) {
@@ -1506,13 +1693,17 @@ document.body.appendChild(footer);
         imgLoader.src = imageUrl;
     }
 
+    function loadCameraItem(cam) {
+        if (cam.imageUrl) {
+            loadDirectImage(cam.id, cam.imageUrl);
+        } else if (cam.folder) {
+            loadCameraWithFallback(cam.id, cam.folder, 0);
+        }
+    }
+
     function updateAllCameras() {
-        mestaKamery.forEach(function(cam) {
-            loadCameraWithFallback(cam.id, cam.folder, 0);
-        });
-        horyKamery.forEach(function(cam) {
-            loadCameraWithFallback(cam.id, cam.folder, 0);
-        });
+        mestaKamery.forEach(loadCameraItem);
+        horyKamery.forEach(loadCameraItem);
     }
 
     renderGrid('grid-mesta', mestaKamery);
