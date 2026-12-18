@@ -1314,279 +1314,307 @@ function toggleTheme() {
 
     </script>
 
-<!-- Načtení knihovny SunCalc -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/suncalc/1.9.0/suncalc.min.js"></script>
 
-<!-- ================= 1. MĚSÍC ================= -->
-<div class="astro-card-container">
-    <h3 style="margin-top: 0; color: var(--text-accent, #38bdf8); font-size: 2.5rem; margin-bottom: 15px; font-weight: bold;">Astro</h3>
-    
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
-        <h3 style="margin: 0; color: #38bdf8; font-size: 1.5rem;">🌙 Východy a západy Měsíce - PROBÍHÁ PŘEDĚLÁNÍ FUNKCE, MŮŽE TO TRVAT I NĚKOLIK DNÍ. BUĎTE PROTO PROSÍM TRPĚLIVÍ, DĚKUJI.</h3>
-        <span id="astro-counter" style="color: var(--astro-text-muted); font-size: 0.9rem;"></span>
+<style>
+  .astro-wrap {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    box-sizing: border-box;
+    --a-card-bg: #ffffff;
+    --a-card-border: #cbd5e1;
+    --a-card-top: #0284c7;
+    --a-inner-bg: #f8fafc;
+    --a-text: #0f172a;
+    --a-muted: #475569;
+    --a-input-bg: #ffffff;
+    --a-btn-bg: #f1f5f9;
+    --a-btn-hover: #e2e8f0;
+    --a-drop-hover: #e0f2fe;
+    --a-moon: #0284c7;
+    --a-sun: #ca8a04;
+    --a-moon-soft: #0284c7;
+    --a-sun-soft: #ca8a04;
+  }
+
+  .astro-wrap.is-dark {
+    --a-card-bg: #0b111c;
+    --a-card-border: #1e293b;
+    --a-card-top: #1e3a5f;
+    --a-inner-bg: #060b14;
+    --a-text: #e2e8f0;
+    --a-muted: #94a3b8;
+    --a-input-bg: #050911;
+    --a-btn-bg: #111b2d;
+    --a-btn-hover: #172740;
+    --a-drop-hover: #132238;
+    --a-moon: #38bdf8;
+    --a-sun: #eab308;
+    --a-moon-soft: #2b4c7e;
+    --a-sun-soft: #7c5c0c;
+  }
+
+  .astro-card-container {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 18px;
+    padding: 18px 20px;
+    border-radius: 0;
+    background: var(--a-card-bg);
+    color: var(--a-text);
+    border: 1px solid var(--a-card-border);
+    border-top: 2px solid var(--a-card-top);
+  }
+  .astro-search-wrap { position: relative; margin-bottom: 14px; }
+  .astro-search-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border-radius: 0;
+    border: 1px solid var(--a-moon-soft);
+    background: var(--a-input-bg);
+    color: var(--a-text);
+    font-size: 1rem;
+  }
+  .astro-search-input--moon:focus { outline: none; border-color: var(--a-moon); }
+  .astro-search-input--sun { border-color: var(--a-sun-soft); }
+  .astro-search-input--sun:focus { outline: none; border-color: var(--a-sun); }
+  .astro-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    display: none;
+    max-height: 260px;
+    overflow-y: auto;
+    background: var(--a-card-bg);
+    border-top: none;
+    border-radius: 0;
+  }
+  .astro-dropdown--moon { border: 1px solid var(--a-moon); border-top: none; }
+  .astro-dropdown--sun { border: 1px solid var(--a-sun); border-top: none; }
+  .astro-dropdown-item {
+    padding: 9px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--a-card-border);
+    color: var(--a-text);
+  }
+  .astro-dropdown-item:hover { background: var(--a-drop-hover); }
+  .astro-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .astro-inner-card {
+    padding: 14px;
+    border-radius: 0;
+    background: var(--a-inner-bg);
+    color: var(--a-text);
+    border: 1px solid var(--a-moon);
+    box-sizing: border-box;
+  }
+  .astro-pager { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .astro-btn {
+    padding: 7px 14px;
+    border-radius: 0;
+    border: 1px solid var(--a-moon-soft);
+    background: var(--a-btn-bg);
+    color: var(--a-text);
+    cursor: pointer;
+  }
+  .astro-btn:hover:not(:disabled) { border-color: var(--a-moon); background: var(--a-btn-hover); }
+  .astro-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .astro-err { color: #dc2626; font-size: 0.95rem; margin-bottom: 10px; }
+</style>
+
+<div class="astro-wrap" id="astro-root">
+  <div class="astro-card-container">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+      <h2 style="margin:0; color:var(--a-moon); font-size:1.35rem;">🌙 Východy a západy Měsíce</h2>
+      <span id="astro-moon-counter" style="color:var(--a-muted); font-size:0.9rem;">Načítám…</span>
     </div>
-
-    <!-- Vyhledávání pro Měsíc -->
-    <input type="text" id="astro-search" class="astro-search-input" placeholder="🔍 Vyhledat místo...">
-    
-    <div id="astro-mesta-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 20px;"></div>
-
-    
-
-<!-- ================= 2. SLUNCE ================= -->
-<div class="astro-card-container">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
-        <h3 style="margin: 0; color: #ca8a04; font-size: 1.5rem;">☀️ Východy a západy Slunce - PROBÍHÁ PŘEDĚLÁNÍ FUNKCE, MŮŽE TO TRVAT I NĚKOLIK DNÍ. BUĎTE PROTO PROSÍM TRPĚLIVÍ, DĚKUJI.</h3>
-        <span id="sun-counter" style="color: var(--astro-text-muted); font-size: 0.9rem;"></span>
+    <div id="astro-moon-err" class="astro-err"></div>
+    <div class="astro-search-wrap">
+      <input id="astro-moon-search" class="astro-search-input astro-search-input--moon" type="text" placeholder="🔍 Vyhledat místo a vybrat ze seznamu…" autocomplete="off">
+      <div id="astro-moon-dropdown" class="astro-dropdown astro-dropdown--moon"></div>
     </div>
+    <div id="astro-moon-grid" class="astro-grid"></div>
+    <div class="astro-pager">
+      <button id="astro-moon-prev" class="astro-btn" type="button">← Předchozí</button>
+      <button id="astro-moon-next" class="astro-btn" type="button">Další →</button>
+      <button id="astro-moon-reset" class="astro-btn" type="button">Zobrazit vše</button>
+    </div>
+  </div>
 
-    <!-- Vyhledávání pro Slunce -->
-    <input type="text" id="sun-search" class="astro-search-input" placeholder="🔍 Vyhledat místo...">
-    
-    <div id="sun-mesta-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 20px;"></div>
-
-    
+  <div class="astro-card-container">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+      <h2 style="margin:0; color:var(--a-sun); font-size:1.35rem;">☀️ Východy a západy Slunce</h2>
+      <span id="astro-sun-counter" style="color:var(--a-muted); font-size:0.9rem;">Načítám…</span>
+    </div>
+    <div id="astro-sun-err" class="astro-err"></div>
+    <div class="astro-search-wrap">
+      <input id="astro-sun-search" class="astro-search-input astro-search-input--sun" type="text" placeholder="🔍 Vyhledat místo a vybrat ze seznamu…" autocomplete="off">
+      <div id="astro-sun-dropdown" class="astro-dropdown astro-dropdown--sun"></div>
+    </div>
+    <div id="astro-sun-grid" class="astro-grid"></div>
+    <div class="astro-pager">
+      <button id="astro-sun-prev" class="astro-btn" type="button">← Předchozí</button>
+      <button id="astro-sun-next" class="astro-btn" type="button">Další →</button>
+      <button id="astro-sun-reset" class="astro-btn" type="button">Zobrazit vše</button>
+    </div>
+  </div>
+</div>
 
 <script>
-let vsecnaMesta = []; // Sem se načte tvých cca 6900 obcí z výstup.json
+(() => {
+  const ASTRO_JSON_URL = '../vystup.json';
+  const root = document.getElementById('astro-root');
 
-// Načtení dat z výstup.json (uprav cestu podle toho, kde soubor na webu máš)
-fetch('vystup.json')
-    Y => response.json()
+  function detectDark() {
+    const html = document.documentElement;
+    const body = document.body;
+    const attr = (html.getAttribute('data-theme') || body.getAttribute('data-theme') || '').toLowerCase();
+
+    if (attr === 'dark' || body.classList.contains('dark') || body.classList.contains('dark-mode') || html.classList.contains('dark')) {
+      return true;
+    }
+    if (attr === 'light' || body.classList.contains('light') || body.classList.contains('light-mode') || html.classList.contains('light')) {
+      return false;
+    }
+
+    const bg = getComputedStyle(body).backgroundColor;
+    const m = bg && bg.match(/\d+/g);
+    if (m && m.length >= 3) {
+      const lum = 0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2];
+      return lum < 128;
+    }
+
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+
+  function syncTheme() {
+    if (!root) return;
+    root.classList.toggle('is-dark', detectDark());
+  }
+
+  syncTheme();
+  new MutationObserver(syncTheme).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] });
+  new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] });
+  window.addEventListener('storage', syncTheme);
+  window.addEventListener('click', () => {
+    syncTheme();
+    setTimeout(syncTheme, 50);
+    setTimeout(syncTheme, 200);
+  });
+
+  const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const fmt = d => (!d || isNaN(d.getTime())) ? 'N/A' : d.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
+
+  let mesta = [];
+
+  function initSection(mode, prefix) {
+    const grid = document.getElementById(prefix + '-grid');
+    const counter = document.getElementById(prefix + '-counter');
+    const search = document.getElementById(prefix + '-search');
+    const dropdown = document.getElementById(prefix + '-dropdown');
+    const prev = document.getElementById(prefix + '-prev');
+    const next = document.getElementById(prefix + '-next');
+    const reset = document.getElementById(prefix + '-reset');
+    if (!grid) return;
+
+    const perPage = 10;
+    let idx = 0;
+    let list = [...mesta];
+
+    function render() {
+      grid.innerHTML = '';
+      const now = new Date();
+      const end = Math.min(idx + perPage, list.length);
+
+      list.slice(idx, end).forEach(m => {
+        const lat = parseFloat(m.la);
+        const lon = parseFloat(m.lo);
+        const card = document.createElement('div');
+        card.className = 'astro-inner-card';
+
+        if (typeof SunCalc !== 'undefined' && !isNaN(lat) && !isNaN(lon)) {
+          if (mode === 'moon') {
+            const mt = SunCalc.getMoonTimes(now, lat, lon);
+            const il = SunCalc.getMoonIllumination(now);
+            card.style.borderColor = 'var(--a-moon)';
+            card.innerHTML = `<div style="font-weight:700;color:var(--a-moon);margin-bottom:6px;">${m.n}</div>
+              🌙 Východ: ${fmt(mt.rise)}<br>🌙 Západ: ${fmt(mt.set)}<br>✨ Osvětlení: ${Math.round(il.fraction * 100)}%`;
+          } else {
+            const st = SunCalc.getTimes(now, lat, lon);
+            card.style.borderColor = 'var(--a-sun)';
+            card.innerHTML = `<div style="font-weight:700;color:var(--a-sun);margin-bottom:6px;">${m.n}</div>
+              ☀️ Východ: ${fmt(st.sunrise)}<br>☀️ Západ: ${fmt(st.sunset)}`;
+          }
+        }
+        grid.appendChild(card);
+      });
+
+      counter.textContent = list.length ? `Zobrazeno ${idx + 1}–${end} z ${list.length}` : 'Nic nenalezeno';
+      prev.disabled = idx === 0;
+      next.disabled = end >= list.length;
+    }
+
+    function showDropdown(qText) {
+      const q = norm(qText);
+      if (!q) { dropdown.style.display = 'none'; return; }
+      const matches = mesta.filter(m => norm(m.n).includes(q)).slice(0, 25);
+      dropdown.innerHTML = '';
+      if (!matches.length) {
+        dropdown.innerHTML = '<div class="astro-dropdown-item">Žádný výsledek</div>';
+        dropdown.style.display = 'block';
+        return;
+      }
+      matches.forEach(m => {
+        const el = document.createElement('div');
+        el.className = 'astro-dropdown-item';
+        el.textContent = m.n;
+        el.onclick = () => {
+          search.value = m.n;
+          dropdown.style.display = 'none';
+          list = [m];
+          idx = 0;
+          render();
+        };
+        dropdown.appendChild(el);
+      });
+      dropdown.style.display = 'block';
+    }
+
+    search.addEventListener('input', () => showDropdown(search.value));
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#' + prefix + '-search') && !e.target.closest('#' + prefix + '-dropdown')) {
+        dropdown.style.display = 'none';
+      }
+    });
+    prev.onclick = () => { if (idx - perPage >= 0) { idx -= perPage; render(); } };
+    next.onclick = () => { if (idx + perPage < list.length) { idx += perPage; render(); } };
+    reset.onclick = () => { search.value = ''; list = [...mesta]; idx = 0; render(); };
+
+    render();
+  }
+
+  fetch(ASTRO_JSON_URL)
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(data => {
-        vsecnaMesta = data;
-        initAstro();
-        initSun();
+      mesta = Array.isArray(data) ? data : [];
+      initSection('moon', 'astro-moon');
+      initSection('sun', 'astro-sun');
     })
-    .catch(err => console.error("Chyba při načítání vystup.json:", err));
-
-// Pokud už data máš v proměnné na stránce, můžeš fetch nahradit rovnou přiřazením:
-// vsecnaMesta = [...]; 
-
-function formatTime(date) {
-    if (!date || isNaN(date.getTime())) return 'N/A';
-    return date.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
-}
-
-// --- LOGIKA PRO MĚSÍC ---
-function initAstro() {
-    const grid = document.getElementById('astro-mesta-grid');
-    const counter = document.getElementById('astro-counter');
-    const btnNext = document.getElementById('astro-dalsi-btn');
-    const btnPrev = document.getElementById('astro-prev-btn');
-    const searchInput = document.getElementById('astro-search');
-
-    let currentIndex = 0;
-    const perPage = 8;
-    let filteredData = [...vsecnaMesta];
-
-    function render() {
-        grid.innerHTML = '';
-        const now = new Date();
-        const zbyva = filteredData.length - currentIndex;
-        const kolikZobrazit = Math.min(perPage, zbyva);
-        const konec = currentIndex + kolikZobrazit;
-        
-        filteredData.slice(currentIndex, konec).forEach(mesto => {
-            const nazevMesta = mesto.n || "Neznámé místo";
-            const lat = parseFloat(mesto.la);
-            const lon = parseFloat(mesto.lo);
-
-            let riseStr = "N/A", setStr = "N/A", phasePercent = 0;
-            if (typeof SunCalc !== 'undefined' && !isNaN(lat) && !isNaN(lon)) {
-                const moonTimes = SunCalc.getMoonTimes(now, lat, lon);
-                const moonIllumination = SunCalc.getMoonIllumination(now);
-                riseStr = formatTime(moonTimes.rise);
-                setStr = formatTime(moonTimes.set);
-                phasePercent = Math.round(moonIllumination.fraction * 100);
-            }
-
-            const card = document.createElement('div');
-            card.className = 'astro-inner-card';
-            card.style.borderLeft = '4px solid #38bdf8';
-            card.innerHTML = `
-                <div style="font-weight: bold; font-size: 1.1rem; color: #38bdf8; margin-bottom: 8px;">${nazevMesta}</div>
-                <div style="color: var(--astro-text-muted); font-size: 0.9rem; line-height: 1.5;">
-                    🌙 Východ: <span style="color: var(--astro-text);">${riseStr}</span><br>
-                    🌙 Západ: <span style="color: var(--astro-text);">${setStr}</span><br>
-                    ✨ Osvětlení: <span style="color: var(--astro-text);">${phasePercent}%</span>
-                </div>
-            `;
-            grid.appendChild(card);
-        });
-
-        counter.textContent = filteredData.length > 0 ? `Zobrazeno ${currentIndex + 1}–${konec} z ${filteredData.length} míst` : 'Žádná místa nenalezena';
-        btnPrev.style.opacity = currentIndex === 0 ? '0.5' : '1';
-        btnPrev.style.cursor = currentIndex === 0 ? 'not-allowed' : 'pointer';
-        btnNext.style.opacity = konec >= filteredData.length ? '0.5' : '1';
-        btnNext.style.cursor = konec >= filteredData.length ? 'not-allowed' : 'pointer';
-    }
-
-    searchInput.oninput = function() {
-        const query = searchInput.value.toLowerCase().trim();
-        filteredData = vsecnaMesta.filter(m => m.n && m.n.toLowerCase().includes(query));
-        currentIndex = 0;
-        render();
-    };
-
-    btnNext.onclick = function() {
-        if (currentIndex + perPage < filteredData.length) {
-            currentIndex += perPage;
-            render();
-        }
-    };
-
-    btnPrev.onclick = function() {
-        if (currentIndex - perPage >= 0) {
-            currentIndex -= perPage;
-            render();
-        }
-    };
-
-    render();
-}
-
-// --- LOGIKA PRO SLUNCE ---
-function initSun() {
-    const grid = document.getElementById('sun-mesta-grid');
-    const counter = document.getElementById('sun-counter');
-    const btnNext = document.getElementById('sun-dalsi-btn');
-    const btnPrev = document.getElementById('sun-prev-btn');
-    const searchInput = document.getElementById('sun-search');
-
-    let currentIndex = 0;
-    const perPage = 8;
-    let filteredData = [...vsecnaMesta];
-
-    function render() {
-        if (!grid) return;
-        grid.innerHTML = '';
-        const now = new Date();
-        const zbyva = filteredData.length - currentIndex;
-        const kolikZobrazit = Math.min(perPage, zbyva);
-        const konec = currentIndex + kolikZografžit = currentIndex + kolikZobrazit;
-        
-        filteredData.slice(currentIndex, konec).forEach(mesto => {
-            const nazevMesta = mesto.n || "Neznámé místo";
-            const lat = parseFloat(mesto.la);
-            const lon = parseFloat(mesto.lo);
-
-            let sunriseStr = "N/A", sunsetStr = "N/A";
-            if (typeof SunCalc !== 'undefined' && !isNaN(lat) && !isNaN(lon)) {
-                const sunTimes = SunCalc.getTimes(now, lat, lon);
-                sunriseStr = formatTime(sunTimes.sunrise);
-                sunsetStr = formatTime(sunTimes.sunset);
-            }
-
-            const card = document.createElement('div');
-            card.className = 'astro-inner-card';
-            card.style.borderLeft = '4px solid #eab308';
-            card.innerHTML = `
-                <div style="font-weight: bold; font-size: 1.1rem; color: #eab308; margin-bottom: 8px;">${nazevMesta}</div>
-                <div style="color: var(--astro-text-muted); font-size: 0.9rem; line-height: 1.5;">
-                    ☀️ Východ: <span style="color: var(--astro-text);">${sunriseStr}</span><br>
-                    ☀️ Západ: <span style="color: var(--astro-text);">${sunsetStr}</span>
-                </div>
-            `;
-            grid.appendChild(card);
-        });
-
-        counter.textContent = filteredData.length > 0 ? `Zobrazeno ${currentIndex + 1}–${konec} z ${filteredData.length} míst` : 'Žádná místa nenalezena';
-        btnPrev.style.opacity = currentIndex === 0 ? '0.5' : '1';
-        btnPrev.style.cursor = currentIndex === 0 ? 'not-allowed' : 'pointer';
-        btnNext.style.opacity = konec >= filteredData.length ? '0.5' : '1';
-        btnNext.style.cursor = konec >= filteredData.length ? 'not-allowed' : 'pointer';
-    }
-
-    searchInput.oninput = function() {
-        const query = searchInput.value.toLowerCase().trim();
-        filteredData = vsecnaMesta.filter(m => m.n && m.n.toLowerCase().includes(query));
-        currentIndex = 0;
-        render();
-    };
-
-    btnNext.onclick = function() {
-        if (currentIndex + perPage < filteredData.length) {
-            currentIndex += perPage;
-            render();
-        }
-    };
-
-    btnPrev.onclick = function() {
-        if (currentIndex - perPage >= 0) {
-            currentIndex -= perPage;
-            render();
-        }
-    };
-
-    render();
-}
-</script>
-
-<!-- Načtení přesné astronomické knihovny -->
-<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-<script>
-(function() {
-    // Vytvoření hlavního boxu s třídou
-    const cardContainer = document.createElement('div');
-    cardContainer.className = 'card astro-main-card';
-    cardContainer.style.cssText = 'max-width: 1250px; width: 100%; margin: 0 auto 30px auto; padding: 25px; border-radius: 15px; font-family: "Segoe UI", sans-serif; box-sizing: border-box;';
-    
-    cardContainer.innerHTML = `
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
-            <h3 style="margin: 0; color: #c084fc; font-size: 1.5rem;">🪐 Aktuální viditelnost planet</h3>
-            <span id="planety-time-info" class="astro-time-text" style="font-size: 0.85rem;"></span>
-        </div>
-        <div id="planety-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 10px;"></div>
-    `;
-    
-    document.body.appendChild(cardContainer);
-
-    const grid = document.getElementById('planety-grid');
-    const timeInfo = document.getElementById('planety-time-info');
-
-    const now = new Date();
-    timeInfo.textContent = `Stav pro: ${now.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' })} (Výpočet pro střední Evropu)`;
-
-    const lat = 50.0736;
-    const lon = 14.4185;
-    const observer = new Astronomy.Observer(lat, lon, 0);
-
-    const planetySeznam = [
-        { jmeno: "Merkur", body: Astronomy.Body.Mercury, barva: "#a855f7" },
-        { jmeno: "Venuše", body: Astronomy.Body.Venus, barva: "#ec4899" },
-        { jmeno: "Mars", body: Astronomy.Body.Mars, barva: "#ef4444" },
-        { jmeno: "Jupiter", body: Astronomy.Body.Jupiter, barva: "#f59e0b" },
-        { jmeno: "Saturn", body: Astronomy.Body.Saturn, barva: "#eab308" }
-    ];
-
-    if (grid) {
-        grid.innerHTML = '';
-        planetySeznam.forEach(p => {
-            const equ_2000 = Astronomy.Equator(p.body, now, observer, true, true);
-            const hor = Astronomy.Horizon(now, observer, equ_2000.ra, equ_2000.dec, 'normal');
-            
-            const jeNadObzorem = hor.altitude > 0;
-            const vyskaZaokrouhlena = hor.altitude.toFixed(1);
-
-            const card = document.createElement('div');
-            card.className = 'astro-item-card';
-            card.style.cssText = `padding: 12px; border-radius: 6px; border-left: 4px solid ${p.barva};`;
-
-            const stavBarva = jeNadObzorem ? '#10b981' : '#ef4444';
-            const stavText = jeNadObzorem ? 'Nad obzorem' : 'Pod obzorem';
-            const popisText = jeNadObzorem ? `${vyskaZaokrouhlena}° n. o.` : 'Neviditelná';
-
-            card.innerHTML = `
-                <div style="font-weight: bold; font-size: 1rem; color: ${p.barva}; margin-bottom: 6px;">${p.jmeno}</div>
-                <div class="astro-item-text" style="font-size: 0.8rem; line-height: 1.4;">
-                    🔭 ${popisText}<br>
-                    ✨ <span style="color: ${stavBarva}; font-weight: bold;">${stavText}</span>
-                </div>
-            `;
-            grid.appendChild(card);
-        });
-    }
+    .catch(err => {
+      const msg = 'Nepodařilo se načíst ' + ASTRO_JSON_URL + ' (' + err.message + ').';
+      const mErr = document.getElementById('astro-moon-err');
+      const sErr = document.getElementById('astro-sun-err');
+      if (mErr) mErr.textContent = msg;
+      if (sErr) sErr.textContent = msg;
+    });
 })();
 </script>
 
@@ -1710,11 +1738,54 @@ function initSun() {
 })();
 </script>
 
-<div class="card astro-main-card solar-activity-container" style="max-width: 1250px; width: 100%; margin: 0 auto 30px auto; padding: 25px; border-radius: 15px; font-family: 'Segoe UI', sans-serif; box-sizing: border-box; background-color: var(--astro-card-bg, #111827); color: var(--astro-text, #ffffff); border: 1px solid var(--astro-border, #1f2937); box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+<style>
+  .solar-activity-container {
+    --sa-bg: #ffffff;
+    --sa-text: #0f172a;
+    --sa-border: #cbd5e1;
+    --sa-title: #ca8a04;
+    --sa-btn-bg: #eab308;
+    --sa-btn-text: #0f172a;
+    background-color: var(--sa-bg) !important;
+    color: var(--sa-text) !important;
+    border: 1px solid var(--sa-border) !important;
+  }
+
+  .solar-activity-container.is-dark {
+    --sa-bg: #0b111c;
+    --sa-text: #e2e8f0;
+    --sa-border: #1e293b;
+    --sa-title: #eab308;
+    --sa-btn-bg: #ca8a04;
+    --sa-btn-text: #0f172a;
+  }
+
+  .solar-activity-title {
+    margin: 0;
+    color: var(--sa-title);
+    font-size: 1.5rem;
+  }
+
+  .solar-activity-btn {
+    display: inline-block;
+    background-color: var(--sa-btn-bg);
+    color: var(--sa-btn-text);
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-weight: bold;
+    text-decoration: none;
+    font-size: 1.05rem;
+    opacity: 0.8;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+</style>
+
+<div id="solar-activity-box" class="card astro-main-card solar-activity-container" style="max-width: 1250px; width: 100%; margin: 0 auto 30px auto; padding: 25px; border-radius: 15px; font-family: 'Segoe UI', sans-serif; box-sizing: border-box; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
     
     <!-- Horní řádek s nadpisem -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
-        <h3 style="margin: 0; color: #eab308; font-size: 1.5rem;">☀️ Sluneční aktivita a počasí</h3>
+        <h3 class="solar-activity-title">☀️ Sluneční aktivita a počasí</h3>
         <span style="font-size: 1.5rem; opacity: 0.8;">Nová podstránka se teprve vytváří. Může to trvat i několik dní, proto prosím buďte trpěliví. Děkuji.</span>
     </div>
     
@@ -1725,12 +1796,55 @@ function initSun() {
 
     <!-- Velké stylové žluté tlačítko (neaktivní / vypnuté) -->
     <div style="text-align: center;">
-        <span style="display: inline-block; background-color: #ca8a04; color: #0f172a; padding: 14px 28px; border-radius: 8px; font-weight: bold; text-decoration: none; font-size: 1.05rem; opacity: 0.7; cursor: not-allowed; pointer-events: none;">
-            🔍 Zobrazit detailní sluneční aktivitu a snímky ➔
+        <span class="solar-activity-btn">
+            Zobrazit detailní sluneční aktivitu a snímky ➔
         </span>
     </div>
 
 </div>
+
+<script>
+(() => {
+  const box = document.getElementById('solar-activity-box');
+  if (!box) return;
+
+  function detectDark() {
+    const html = document.documentElement;
+    const body = document.body;
+    const attr = (html.getAttribute('data-theme') || body.getAttribute('data-theme') || '').toLowerCase();
+
+    if (attr === 'dark' || body.classList.contains('dark') || body.classList.contains('dark-mode') || html.classList.contains('dark')) {
+      return true;
+    }
+    if (attr === 'light' || body.classList.contains('light') || body.classList.contains('light-mode') || html.classList.contains('light')) {
+      return false;
+    }
+
+    const bg = getComputedStyle(body).backgroundColor;
+    const m = bg && bg.match(/\d+/g);
+    if (m && m.length >= 3) {
+      const lum = 0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2];
+      return lum < 128;
+    }
+
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+
+  function syncSolarTheme() {
+    box.classList.toggle('is-dark', detectDark());
+  }
+
+  syncSolarTheme();
+  new MutationObserver(syncSolarTheme).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] });
+  new MutationObserver(syncSolarTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] });
+  window.addEventListener('storage', syncSolarTheme);
+  window.addEventListener('click', () => {
+    syncSolarTheme();
+    setTimeout(syncSolarTheme, 50);
+    setTimeout(syncSolarTheme, 200);
+  });
+})();
+</script>
 
 <!-- JavaScript pro automatické vygenerování patičky -->
 <script>
