@@ -1148,6 +1148,27 @@ body.light-mode {
 
 </header>
 
+<style>
+    .meteo-tlacitko {
+        background-color: var(--bg-card, #f6f8fa); 
+        border: 1px solid var(--border-inner, #d0d7de); 
+        padding: 14px 18px; 
+        border-radius: 8px; 
+        text-decoration: none; 
+        color: var(--text-main, #24292f); 
+        font-weight: bold;
+        display: block;
+        /* Plynulý přechod */
+        transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .meteo-tlacitko:hover {
+        /* Výraznější ztmavení/reakce, která je vidět i v tmavém režimu (kombinace tmavého/světlého overlay) */
+        background-color: rgba(128, 128, 128, 0.2); 
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+</style>
+
 <div class="container">
     <main class="card" style="margin-top: 20px;">
         <h2 style="font-size: 2rem; color: var(--text-accent);">
@@ -1218,7 +1239,7 @@ body.light-mode {
         `;
         kat.tlacitka.forEach(btn => {
             htmlObsah += `
-                <a href="${btn.url}" style="display: block; background: var(--bg-card, #f6f8fa); border: 1px solid var(--border-inner, #d0d7de); padding: 14px 18px; border-radius: 8px; text-decoration: none; color: var(--text-main, #24292f); font-weight: bold;">
+                <a href="${btn.url}" class="meteo-tlacitko">
                     ${btn.nazev}
                 </a>
             `;
