@@ -1618,6 +1618,81 @@ function toggleTheme() {
 })();
 </script>
 
+<!-- Načtení přesné astronomické knihovny -->
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script>
+(function() {
+    const cardContainer = document.createElement('div');
+    cardContainer.className = 'card astro-main-card';
+    cardContainer.style.cssText = 'max-width: 1250px; width: 100%; margin: 0 auto 30px auto; padding: 24px; border-radius: 0; font-family: "Segoe UI", sans-serif; box-sizing: border-box;';
+    
+    cardContainer.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px;">
+            <h3 style="margin: 0; color: #c084fc; font-size: 1.5rem; font-weight: 700;">🪐 Aktuální viditelnost planet</h3>
+            <span id="planety-time-info" class="astro-time-text" style="font-size: 0.85rem;"></span>
+        </div>
+        <div id="planety-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;"></div>
+    `;
+    
+    document.body.appendChild(cardContainer);
+
+    const grid = document.getElementById('planety-grid');
+    const timeInfo = document.getElementById('planety-time-info');
+
+    const now = new Date();
+    timeInfo.textContent = `Stav pro: ${now.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' })} (Výpočet pro střední Evropu)`;
+
+    const lat = 50.0736;
+    const lon = 14.4185;
+    const observer = new Astronomy.Observer(lat, lon, 0);
+
+    const planetySeznam = [
+        { jmeno: "Merkur", body: Astronomy.Body.Mercury, barva: "#a855f7", pozadi: "rgba(168, 85, 247, 0.14)" },
+        { jmeno: "Venuše", body: Astronomy.Body.Venus,   barva: "#ec4899", pozadi: "rgba(236, 72, 153, 0.14)" },
+        { jmeno: "Mars",   body: Astronomy.Body.Mars,    barva: "#ef4444", pozadi: "rgba(239, 68, 68, 0.14)" },
+        { jmeno: "Jupiter",body: Astronomy.Body.Jupiter, barva: "#f97316", pozadi: "rgba(249, 115, 22, 0.16)" },
+        { jmeno: "Saturn", body: Astronomy.Body.Saturn,  barva: "#eab308", pozadi: "rgba(234, 179, 8, 0.14)" }
+    ];
+
+    if (grid) {
+        grid.innerHTML = '';
+        planetySeznam.forEach(p => {
+            const equ_2000 = Astronomy.Equator(p.body, now, observer, true, true);
+            const hor = Astronomy.Horizon(now, observer, equ_2000.ra, equ_2000.dec, 'normal');
+            
+            const jeNadObzorem = hor.altitude > 0;
+            const vyskaZaokrouhlena = hor.altitude.toFixed(1);
+
+            const card = document.createElement('div');
+            card.className = 'astro-item-card';
+            card.style.cssText = `
+                padding: 14px;
+                border-radius: 0;
+                background: ${p.pozadi};
+                border: 1px solid ${p.barva};
+                box-sizing: border-box;
+            `;
+
+            const stavBarva = jeNadObzorem ? '#10b981' : '#ef4444';
+            const stavText = jeNadObzorem ? 'Nad obzorem' : 'Pod obzorem';
+            const popisText = jeNadObzorem ? `${vyskaZaokrouhlena}° n. o.` : 'Neviditelná';
+
+            card.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 7px; margin-bottom: 8px;">
+                    <span style="width: 7px; height: 7px; background: ${p.barva}; display: inline-block; flex-shrink: 0; transform: translateY(1px);"></span>
+                    <span style="font-weight: 700; font-size: 1rem; color: ${p.barva}; line-height: 1.2;">${p.jmeno}</span>
+                </div>
+                <div class="astro-item-text" style="font-size: 0.82rem; line-height: 1.5;">
+                    🔭 ${popisText}<br>
+                    ✨ <span style="color: ${stavBarva}; font-weight: 700;">${stavText}</span>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+})();
+</script>
+
 <script>
 (function() {
     const cardContainer = document.createElement('div');
@@ -1735,114 +1810,6 @@ function toggleTheme() {
         updateISS();
         setInterval(updateISS, 5000);
     }, 500);
-})();
-</script>
-
-<style>
-  .solar-activity-container {
-    --sa-bg: #ffffff;
-    --sa-text: #0f172a;
-    --sa-border: #cbd5e1;
-    --sa-title: #ca8a04;
-    --sa-btn-bg: #eab308;
-    --sa-btn-text: #0f172a;
-    background-color: var(--sa-bg) !important;
-    color: var(--sa-text) !important;
-    border: 1px solid var(--sa-border) !important;
-  }
-
-  .solar-activity-container.is-dark {
-    --sa-bg: #0b111c;
-    --sa-text: #e2e8f0;
-    --sa-border: #1e293b;
-    --sa-title: #eab308;
-    --sa-btn-bg: #ca8a04;
-    --sa-btn-text: #0f172a;
-  }
-
-  .solar-activity-title {
-    margin: 0;
-    color: var(--sa-title);
-    font-size: 1.5rem;
-  }
-
-  .solar-activity-btn {
-    display: inline-block;
-    background-color: var(--sa-btn-bg);
-    color: var(--sa-btn-text);
-    padding: 14px 28px;
-    border-radius: 8px;
-    font-weight: bold;
-    text-decoration: none;
-    font-size: 1.05rem;
-    opacity: 0.8;
-    cursor: not-allowed;
-    pointer-events: none;
-  }
-</style>
-
-<div id="solar-activity-box" class="card astro-main-card solar-activity-container" style="max-width: 1250px; width: 100%; margin: 0 auto 30px auto; padding: 25px; border-radius: 15px; font-family: 'Segoe UI', sans-serif; box-sizing: border-box; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
-    
-    <!-- Horní řádek s nadpisem -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
-        <h3 class="solar-activity-title">☀️ Sluneční aktivita a počasí</h3>
-        <span style="font-size: 1.5rem; opacity: 0.8;">Nová podstránka se teprve vytváří. Může to trvat i několik dní, proto prosím buďte trpěliví. Děkuji.</span>
-    </div>
-    
-    <!-- Krátký textový popis -->
-    <p style="margin: 0 0 20px 0; font-size: 1rem; opacity: 0.9; line-height: 1.5;">
-        Sledujte aktuální geomagnetickou aktivitu, sluneční vítr, rentgenové erupce, šanci na polární záře a živé snímky Slunce z družic NASA.
-    </p>
-
-    <!-- Velké stylové žluté tlačítko (neaktivní / vypnuté) -->
-    <div style="text-align: center;">
-        <span class="solar-activity-btn">
-            Zobrazit detailní sluneční aktivitu a snímky ➔
-        </span>
-    </div>
-
-</div>
-
-<script>
-(() => {
-  const box = document.getElementById('solar-activity-box');
-  if (!box) return;
-
-  function detectDark() {
-    const html = document.documentElement;
-    const body = document.body;
-    const attr = (html.getAttribute('data-theme') || body.getAttribute('data-theme') || '').toLowerCase();
-
-    if (attr === 'dark' || body.classList.contains('dark') || body.classList.contains('dark-mode') || html.classList.contains('dark')) {
-      return true;
-    }
-    if (attr === 'light' || body.classList.contains('light') || body.classList.contains('light-mode') || html.classList.contains('light')) {
-      return false;
-    }
-
-    const bg = getComputedStyle(body).backgroundColor;
-    const m = bg && bg.match(/\d+/g);
-    if (m && m.length >= 3) {
-      const lum = 0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2];
-      return lum < 128;
-    }
-
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  }
-
-  function syncSolarTheme() {
-    box.classList.toggle('is-dark', detectDark());
-  }
-
-  syncSolarTheme();
-  new MutationObserver(syncSolarTheme).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] });
-  new MutationObserver(syncSolarTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] });
-  window.addEventListener('storage', syncSolarTheme);
-  window.addEventListener('click', () => {
-    syncSolarTheme();
-    setTimeout(syncSolarTheme, 50);
-    setTimeout(syncSolarTheme, 200);
-  });
 })();
 </script>
 
