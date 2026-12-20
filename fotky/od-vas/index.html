@@ -1304,6 +1304,36 @@ function toggleTheme() {
 <script>
     // 1. Zde si u fotek můžeš nastavit vlastní popisek, autor, datum a místo
     const detailyFotak = {
+        'fotka83': {
+            popisek: 'Ranní obloha s vysokou oblačností (83)',
+            autor: 'Vivi',
+            datum: '19. 12. 2026',
+            misto: 'Olomouc'
+        },
+        'fotka82': {
+            popisek: 'Zimní krajina pod polojasnou oblohou (82)',
+            autor: 'Iv',
+            datum: '14. 12. 2026',
+            misto: 'Rousínov'
+        },
+        'fotka81': {
+            popisek: 'Zimní krajina pod polojasnou oblohou (81)',
+            autor: 'Iv',
+            datum: '14. 12. 2026',
+            misto: 'Rousínov'
+        },
+        'fotka80': {
+            popisek: 'Silná námraza a sníh (80)',
+            autor: 'Wradam',
+            datum: '13. 12. 2026',
+            misto: 'Dalov'
+        },
+        'fotka79': {
+            popisek: 'Silná námraza a sníh (79)',
+            autor: 'Wradam',
+            datum: '13. 12. 2026',
+            misto: 'Dalov'
+        },
         'fotka78': {
             popisek: 'Mrazivé ráno před východem Slunce (78)',
             autor: 'Vivi',
@@ -1774,9 +1804,8 @@ function toggleTheme() {
         }
     };
 
-    // 2. Automaticky vytvoříme seznam všech složek od 1 do 33
     const slozky = [];
-    for (let i = 1; i <= 78; i++) {
+    for (let i = 1; i <= 83; i++) {
         let nazevSlozky = 'fotka' + i;
         
         let info = detailyFotak[nazevSlozky] || {
