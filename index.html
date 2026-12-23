@@ -1198,6 +1198,14 @@ body.light-mode {
             Počasí pro weby
         </a>
 
+        <!-- Položka: O autorovi -->
+        <a href="https://www.meteoinfo.cz/o-autorovi/" 
+           onmouseover="this.style.backgroundColor='#30363d';" 
+           onmouseout="this.style.backgroundColor='transparent';" 
+           style="display: block; padding: 10px 14px; color: var(--text-main, #f8fafc); font-size: 13px; font-weight: 600; text-decoration: none; border-radius: 6px; transition: background-color 0.2s;">
+            O autorovi
+        </a>
+
         <!-- Sem můžeš v budoucnu jednoduše přidat další tlačítka pod sebe: -->
         <!-- 
         <a href="https://www.meteoinfo.cz/dalsi-stranka/" 
@@ -3207,6 +3215,7 @@ document.addEventListener("DOMContentLoaded", function() {
     updateAllCameras();
     setInterval(updateAllCameras, 300000);
 </script>
+
 <!-- JavaScript pro automatické vygenerování patičky -->
 <script>
 const footer = document.createElement('div');
