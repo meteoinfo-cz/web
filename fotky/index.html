@@ -362,7 +362,7 @@ header {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: wrap !important;
-    align-items: center !important;
+    align-items: flex-start !important;
     justify-content: space-between !important;
     gap: 0px !important;
     padding: 0px !important;
@@ -459,7 +459,7 @@ header {
     background-color: #30363d !important;
   }
 
-  /* Skrytí ostatních ve výchozím stavu (včetně položky Aktualizace uvnitř desktop-only-menu) */
+  /* Skrytí ostatních ve výchozím stavu */
   #main-header > div > a:not([href*="o-webu"]):not([href*="meteoradar"]),
   #main-header > div > select,
   #main-header > div > button#theme-button,
@@ -471,6 +471,7 @@ header {
   #main-header.open > div {
     display: flex !important;
     flex-wrap: wrap !important;
+    align-items: flex-start !important;
   }
 
   #main-header.open > div > div:first-child,
@@ -486,7 +487,7 @@ header {
     height: 44px !important;
   }
 
-  /* Běžná tlačítka v rozbaleném menu (výška 44px) */
+  /* Běžná tlačítka v rozbaleném menu (Články, Meteo deník, Astro, Fotky, Přátelé, Webkamery) */
   #main-header.open > div > a:not([href*="o-webu"]):not([href*="meteoradar"]) {
     display: flex !important;
     flex: 0 0 50% !important;
@@ -506,30 +507,32 @@ header {
     order: 10 !important;
   }
 
-  /* Speciální zobrazení tlačítka Aktualizace (vyttažené z dropdown kontejneru ven do mřížky) */
+  /* Sloupec pro Aktualizace + Počasí pro weby pod sebou vlevo dole */
   #main-header.open .desktop-only-menu {
     display: flex !important;
+    flex-direction: column !important;
     flex: 0 0 50% !important;
     width: 50% !important;
-    height: 44px !important;
+    height: auto !important;
     position: static !important;
-    order: 10 !important;
+    order: 11 !important;
   }
 
   #main-header.open .desktop-only-menu button#arrow-vice,
   #main-header.open .desktop-only-menu button[onclick*="arrow-vice"] {
-    display: none !important; /* Skryjeme původní tlačítko "Více" */
+    display: none !important;
   }
 
   #main-header.open .desktop-only-menu #dropdown-menu-vice {
     display: flex !important;
+    flex-direction: column !important;
     position: static !important;
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
     padding: 0 !important;
     width: 100% !important;
-    height: 44px !important;
+    height: auto !important;
     min-width: unset !important;
     z-index: auto !important;
   }
@@ -549,10 +552,11 @@ header {
     color: var(--text-main, #c9d1d9) !important;
     text-decoration: none !important;
     box-sizing: border-box !important;
-    padding: 0 !important;
+    padding: 0 8px !important;
+    white-space: nowrap !important;
   }
 
-  /* Tlačítko tématu (výška 44px) */
+  /* Tlačítko tématu (slunce) – na konec, aby sedělo přímo pod Webkamerami */
   #main-header.open > div > button#theme-button {
     display: flex !important;
     flex: 0 0 50% !important;
@@ -565,7 +569,7 @@ header {
     border-right: 1px solid var(--border-inner, #30363d) !important;
     background-color: var(--bg-inner, #21262d) !important;
     box-sizing: border-box !important;
-    order: 11 !important;
+    order: 12 !important;
   }
 
   /* Úplné skrytí selectu Více na mobilu */
@@ -1117,6 +1121,22 @@ body.light-mode {
             Aktualizace
         </a>
 
+        <!-- Položka: Počasí pro weby -->
+        <a href="https://www.meteoinfo.cz/pocasi-pro-weby/" 
+           onmouseover="this.style.backgroundColor='#30363d';" 
+           onmouseout="this.style.backgroundColor='transparent';" 
+           style="display: block; padding: 10px 14px; color: var(--text-main, #f8fafc); font-size: 13px; font-weight: 600; text-decoration: none; border-radius: 6px; transition: background-color 0.2s;">
+            Počasí pro weby
+        </a>
+
+        <!-- Položka: O autorovi -->
+        <a href="https://www.meteoinfo.cz/o-autorovi/" 
+           onmouseover="this.style.backgroundColor='#30363d';" 
+           onmouseout="this.style.backgroundColor='transparent';" 
+           style="display: block; padding: 10px 14px; color: var(--text-main, #f8fafc); font-size: 13px; font-weight: 600; text-decoration: none; border-radius: 6px; transition: background-color 0.2s;">
+            O autorovi
+        </a>
+
         <!-- Sem můžeš v budoucnu jednoduše přidat další tlačítka pod sebe: -->
         <!-- 
         <a href="https://www.meteoinfo.cz/dalsi-stranka/" 
@@ -1295,25 +1315,46 @@ function toggleTheme() {
     <div style="display: flex; flex-direction: column; gap: 16px;">
         
         <!-- První fotka - Nahoře -->
-        <a href="https://www.meteoinfo.cz/fotky/od-vas/fotka78/" style="text-decoration: none; color: inherit; display: block; text-align: left;">
+        <a href="https://www.meteoinfo.cz/fotky/od-vas/fotka83/" style="text-decoration: none; color: inherit; display: block; text-align: left;">
             <div style="background: rgba(255, 255, 255, 0.05); padding: 8px; border-radius: 8px;">
-                <img src="od-vas/fotka78/od-lidi78.jpg" alt="Mrazivé ráno před východem Slunce" style="width: 100%; max-width: 400px; height: auto; border-radius: 6px; display: block; object-fit: contain; margin-right: auto; margin-left: 0;">
-                <div style="font-size: 0.85rem; font-weight: bold; margin-top: 6px; color: #fff; text-align: left;">Mrazivé ráno před východem Slunce</div>
-                <div style="font-size: 0.75rem; color: #8b949e; text-align: left;">Autor: Vivi | Datum: 25. 11. 2026 | Místo: Olomouc</div>
+                <img src="od-vas/fotka83/od-lidi83.jpg" alt="Ranní obloha s vysokou oblačností" style="width: 100%; max-width: 400px; height: auto; border-radius: 6px; display: block; object-fit: contain; margin-right: auto; margin-left: 0;">
+                <div style="font-size: 0.85rem; font-weight: bold; margin-top: 6px; color: #fff; text-align: left;">Ranní obloha s vysokou oblačností</div>
+                <div style="font-size: 0.75rem; color: #8b949e; text-align: left;">Autor: Vivi | Datum: 19. 12. 2026 | Místo: Olomouc</div>
             </div>
         </a>
 
         
-        <a href="https://www.meteoinfo.cz/fotky/od-vas/fotka77/" style="text-decoration: none; color: inherit; display: block; text-align: left;">
+        <a href="https://www.meteoinfo.cz/fotky/od-vas/fotka82/" style="text-decoration: none; color: inherit; display: block; text-align: left;">
             <div style="background: rgba(255, 255, 255, 0.05); padding: 8px; border-radius: 8px;">
-                <img src="od-vas/fotka77/od-lidi77.jpg" alt="Mlhovina v Orionu" style="width: 100%; max-width: 400px; height: auto; border-radius: 6px; display: block; object-fit: contain; margin-right: auto; margin-left: 0;">
-                <div style="font-size: 0.85rem; font-weight: bold; margin-top: 6px; color: #fff; text-align: left;">Mlhovina v Orionu</div>
-                <div style="font-size: 0.75rem; color: #8b949e; text-align: left;">Autor: Pavel Čalkovský | Datum: 21. 11. 2026 | Místo: Rousínov</div>
+                <img src="od-vas/fotka82/od-lidi82.jpg" alt="Zimní krajina pod polojasnou oblohou" style="width: 100%; max-width: 400px; height: auto; border-radius: 6px; display: block; object-fit: contain; margin-right: auto; margin-left: 0;">
+                <div style="font-size: 0.85rem; font-weight: bold; margin-top: 6px; color: #fff; text-align: left;">Zimní krajina pod polojasnou oblohou</div>
+                <div style="font-size: 0.75rem; color: #8b949e; text-align: left;">Autor: Iv | Datum: 14. 12. 2026 | Místo: Kamenná hora u Rýmařova</div>
             </div>
         </a>
 
+<style>
+    .zobrazit-vice-btn {
+        display: block; 
+        background: #1f6feb; 
+        color: #fff; 
+        font-weight: bold; 
+        text-align: center; 
+        padding: 12px; 
+        border-radius: 8px; 
+        text-decoration: none; 
+        margin-top: 15px;
+        /* Plynulý přechod pro barvu pozadí */
+        transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .zobrazit-vice-btn:hover {
+        background: #054da1 !important; /* Ještě výrazněji tmavší modrá při najetí */
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); /* Jemný stín */
+    }
+</style>
+
 <!-- Tlačítko Zobrazit více -->
-<a href="https://www.meteoinfo.cz/fotky/od-vas/" style="display: block; background: #1f6feb; color: #fff; font-weight: bold; text-align: center; padding: 12px; border-radius: 8px; text-decoration: none; margin-top: 15px;">Zobrazit více</a>
+<a href="https://www.meteoinfo.cz/fotky/od-vas/" class="zobrazit-vice-btn">Zobrazit více</a>
 
     </div>
 </div>
@@ -1326,25 +1367,46 @@ function toggleTheme() {
     <div style="display: flex; flex-direction: column; gap: 16px;">
         
         <!-- První fotka - Nahoře -->
-        <a href="https://www.meteoinfo.cz/fotky/moje-fotky/fotka206/" style="text-decoration: none; color: inherit; display: block; text-align: left;">
+        <a href="https://www.meteoinfo.cz/fotky/moje-fotky/fotka213/" style="text-decoration: none; color: inherit; display: block; text-align: left;">
             <div style="background: rgba(255, 255, 255, 0.05); padding: 8px; border-radius: 8px;">
-                <img src="moje-fotky/fotka206/moje-foto206.jpg" alt="Výrazná mammata" style="width: 100%; max-width: 400px; height: auto; border-radius: 6px; display: block; object-fit: contain; margin-right: auto; margin-left: 0;">
-                <div style="font-size: 0.85rem; font-weight: bold; margin-top: 6px; color: #fff; text-align: left;">Výrazná mammata</div>
-                <div style="font-size: 0.75rem; color: #8b949e; text-align: left;">Autor: Tadeas</div>
+                <img src="moje-fotky/fotka213/moje-foto213.jpg" alt="Přiblížené sněhové krystálky" style="width: 100%; max-width: 400px; height: auto; border-radius: 6px; display: block; object-fit: contain; margin-right: auto; margin-left: 0;">
+                <div style="font-size: 0.85rem; font-weight: bold; margin-top: 6px; color: #fff; text-align: left;">Přiblížené sněhové krystálky</div>
+                <div style="font-size: 0.75rem; color: #8b949e; text-align: left;">Autor: Tadeáš</div>
             </div>
         </a>
 
         
-        <a href="https://www.meteoinfo.cz/fotky/moje-fotky/fotka205/" style="text-decoration: none; color: inherit; display: block; text-align: left;">
+        <a href="https://www.meteoinfo.cz/fotky/moje-fotky/fotka212/" style="text-decoration: none; color: inherit; display: block; text-align: left;">
             <div style="background: rgba(255, 255, 255, 0.05); padding: 8px; border-radius: 8px;">
-                <img src="moje-fotky/fotka205/moje-foto205.jpg" alt="Souhvězdí Orion" style="width: 100%; max-width: 400px; height: auto; border-radius: 6px; display: block; object-fit: contain; margin-right: auto; margin-left: 0;">
-                <div style="font-size: 0.85rem; font-weight: bold; margin-top: 6px; color: #fff; text-align: left;">Souhvězdí Orion</div>
-                <div style="font-size: 0.75rem; color: #8b949e; text-align: left;">Autor: Tadeas</div>
+                <img src="moje-fotky/fotka212/moje-foto212.jpg" alt="Sněhová pokrývka kolem 7 cm" style="width: 100%; max-width: 400px; height: auto; border-radius: 6px; display: block; object-fit: contain; margin-right: auto; margin-left: 0;">
+                <div style="font-size: 0.85rem; font-weight: bold; margin-top: 6px; color: #fff; text-align: left;">Sněhová pokrývka kolem 7 cm</div>
+                <div style="font-size: 0.75rem; color: #8b949e; text-align: left;">Autor: Tadeáš</div>
             </div>
         </a>
 
+<style>
+    .zobrazit-vice-btn {
+        display: block; 
+        background: #1f6feb; 
+        color: #fff; 
+        font-weight: bold; 
+        text-align: center; 
+        padding: 12px; 
+        border-radius: 8px; 
+        text-decoration: none; 
+        margin-top: 15px;
+        /* Plynulý přechod pro barvu pozadí */
+        transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .zobrazit-vice-btn:hover {
+        background: #054da1 !important; /* Výrazně tmavší modrá při najetí */
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); /* Jemný stín */
+    }
+</style>
+
 <!-- Tlačítko Zobrazit více -->
-<a href="https://www.meteoinfo.cz/fotky/moje-fotky/" style="display: block; background: #1f6feb; color: #fff; font-weight: bold; text-align: center; padding: 12px; border-radius: 8px; text-decoration: none; margin-top: 15px;">Zobrazit více</a>
+<a href="https://www.meteoinfo.cz/fotky/moje-fotky/" class="zobrazit-vice-btn">Zobrazit více</a>
         
     </div>
 </div>
@@ -1357,11 +1419,20 @@ footer.style.maxWidth = '20000px';
 footer.style.width = '100%';
 footer.style.margin = '25px auto 0px auto';
 footer.style.boxSizing = 'border-box';
-footer.style.textAlign = 'center';
 footer.style.padding = '20px';
 footer.style.color = '#8b949e';
 footer.style.fontSize = '1rem';
-footer.innerHTML = '© 2026 MeteoInfo - Všechna práva vyhrazena';
+footer.style.display = 'flex';
+footer.style.alignItems = 'center';
+footer.style.justifyContent = 'space-between';
+footer.style.flexWrap = 'wrap';
+footer.style.gap = '12px';
+
+footer.innerHTML = `
+  <a href="https://www.meteoinfo.cz/pocasi-pro-weby/" style="color: var(--text-accent, #38bdf8); text-decoration: none; font-weight: 600;">Počasí pro weby</a>
+  <span style="flex: 1; text-align: center;">© 2026 MeteoInfo - Všechna práva vyhrazena</span>
+  <span style="width: 110px;"></span>
+`;
 
 document.body.appendChild(footer);
 </script>

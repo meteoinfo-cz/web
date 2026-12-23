@@ -360,7 +360,7 @@ header {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: wrap !important;
-    align-items: center !important;
+    align-items: flex-start !important;
     justify-content: space-between !important;
     gap: 0px !important;
     padding: 0px !important;
@@ -457,7 +457,7 @@ header {
     background-color: #30363d !important;
   }
 
-  /* Skrytí ostatních ve výchozím stavu (včetně položky Aktualizace uvnitř desktop-only-menu) */
+  /* Skrytí ostatních ve výchozím stavu */
   #main-header > div > a:not([href*="o-webu"]):not([href*="meteoradar"]),
   #main-header > div > select,
   #main-header > div > button#theme-button,
@@ -469,6 +469,7 @@ header {
   #main-header.open > div {
     display: flex !important;
     flex-wrap: wrap !important;
+    align-items: flex-start !important;
   }
 
   #main-header.open > div > div:first-child,
@@ -484,7 +485,7 @@ header {
     height: 44px !important;
   }
 
-  /* Běžná tlačítka v rozbaleném menu (výška 44px) */
+  /* Běžná tlačítka v rozbaleném menu (Články, Meteo deník, Astro, Fotky, Přátelé, Webkamery) */
   #main-header.open > div > a:not([href*="o-webu"]):not([href*="meteoradar"]) {
     display: flex !important;
     flex: 0 0 50% !important;
@@ -504,30 +505,32 @@ header {
     order: 10 !important;
   }
 
-  /* Speciální zobrazení tlačítka Aktualizace (vyttažené z dropdown kontejneru ven do mřížky) */
+  /* Sloupec pro Aktualizace + Počasí pro weby pod sebou vlevo dole */
   #main-header.open .desktop-only-menu {
     display: flex !important;
+    flex-direction: column !important;
     flex: 0 0 50% !important;
     width: 50% !important;
-    height: 44px !important;
+    height: auto !important;
     position: static !important;
-    order: 10 !important;
+    order: 11 !important;
   }
 
   #main-header.open .desktop-only-menu button#arrow-vice,
   #main-header.open .desktop-only-menu button[onclick*="arrow-vice"] {
-    display: none !important; /* Skryjeme původní tlačítko "Více" */
+    display: none !important;
   }
 
   #main-header.open .desktop-only-menu #dropdown-menu-vice {
     display: flex !important;
+    flex-direction: column !important;
     position: static !important;
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
     padding: 0 !important;
     width: 100% !important;
-    height: 44px !important;
+    height: auto !important;
     min-width: unset !important;
     z-index: auto !important;
   }
@@ -547,10 +550,11 @@ header {
     color: var(--text-main, #c9d1d9) !important;
     text-decoration: none !important;
     box-sizing: border-box !important;
-    padding: 0 !important;
+    padding: 0 8px !important;
+    white-space: nowrap !important;
   }
 
-  /* Tlačítko tématu (výška 44px) */
+  /* Tlačítko tématu (slunce) – na konec, aby sedělo přímo pod Webkamerami */
   #main-header.open > div > button#theme-button {
     display: flex !important;
     flex: 0 0 50% !important;
@@ -563,7 +567,7 @@ header {
     border-right: 1px solid var(--border-inner, #30363d) !important;
     background-color: var(--bg-inner, #21262d) !important;
     box-sizing: border-box !important;
-    order: 11 !important;
+    order: 12 !important;
   }
 
   /* Úplné skrytí selectu Více na mobilu */
@@ -1115,6 +1119,22 @@ body.light-mode {
             Aktualizace
         </a>
 
+        <!-- Položka: Počasí pro weby -->
+        <a href="https://www.meteoinfo.cz/pocasi-pro-weby/" 
+           onmouseover="this.style.backgroundColor='#30363d';" 
+           onmouseout="this.style.backgroundColor='transparent';" 
+           style="display: block; padding: 10px 14px; color: var(--text-main, #f8fafc); font-size: 13px; font-weight: 600; text-decoration: none; border-radius: 6px; transition: background-color 0.2s;">
+            Počasí pro weby
+        </a>
+
+        <!-- Položka: O autorovi -->
+        <a href="https://www.meteoinfo.cz/o-autorovi/" 
+           onmouseover="this.style.backgroundColor='#30363d';" 
+           onmouseout="this.style.backgroundColor='transparent';" 
+           style="display: block; padding: 10px 14px; color: var(--text-main, #f8fafc); font-size: 13px; font-weight: 600; text-decoration: none; border-radius: 6px; transition: background-color 0.2s;">
+            O autorovi
+        </a>
+
         <!-- Sem můžeš v budoucnu jednoduše přidat další tlačítka pod sebe: -->
         <!-- 
         <a href="https://www.meteoinfo.cz/dalsi-stranka/" 
@@ -1290,705 +1310,747 @@ function toggleTheme() {
 <script>
     // 1. Zde si u fotek můžeš nastavit vlastní popisek, autor, datum a místo
     const detailyFotak = {
+        'fotka213': {
+            popisek: 'Přiblížené sněhové krystálky (213)',
+            autor: 'Tadeáš',
+            datum: '20. 10. 2026',
+            misto: 'Bílina'
+        },
+        'fotka212': {
+            popisek: 'Sněhová pokrývka kolem 7 cm (212)',
+            autor: 'Tadeáš',
+            datum: '20. 10. 2026',
+            misto: 'Bílina'
+        },
+        'fotka211': {
+            popisek: 'Sněhový poprašek na listech (211)',
+            autor: 'Tadeáš',
+            datum: '16. 10. 2026',
+            misto: 'Olomouc'
+        },
+        'fotka210': {
+            popisek: 'Barevná irizace kolem Měsíce (210)',
+            autor: 'Tadeáš',
+            datum: '15. 10. 2026',
+            misto: 'Bílina'
+        },
+        'fotka209': {
+            popisek: 'Krásně rudý východ slunce (209)',
+            autor: 'Tadeáš',
+            datum: '15. 10. 2026',
+            misto: 'Bílina'
+        },
+        'fotka208': {
+            popisek: 'Krásně rudý východ slunce (208)',
+            autor: 'Tadeáš',
+            datum: '15. 10. 2026',
+            misto: 'Bílina'
+        },
+        'fotka207': {
+            popisek: 'Námraza na trávě (207)',
+            autor: 'Tadeáš',
+            datum: '08. 01. 2026',
+            misto: 'Bílina'
+        },
         'fotka206': {
             popisek: 'Výrazná mammata (206)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '20. 10. 2026',
             misto: 'Bílina'
         },
         'fotka205': {
             popisek: 'Souhvězdí Orion (205)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '20. 10. 2026',
             misto: 'Bílina'
         },
         'fotka204': {
             popisek: 'Levé parhelium (204)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '16. 10. 2026',
             misto: 'Olomouc'
         },
         'fotka203': {
             popisek: 'Halový jev na vysoké oblačnosti (203)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '15. 10. 2026',
             misto: 'Bílina'
         },
         'fotka202': {
             popisek: 'Výrazné červánky (202)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '15. 10. 2026',
             misto: 'Bílina'
         },
         'fotka201': {
             popisek: 'Výrazné červánky (201)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '15. 10. 2026',
             misto: 'Bílina'
         },
         'fotka200': {
             popisek: 'Výrazné červánky (200)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '08. 01. 2026',
             misto: 'Bílina'
         },
         'fotka199': {
             popisek: 'Altocumulus (199)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '20. 10. 2026',
             misto: 'Bílina'
         },
         'fotka198': {
             popisek: 'Výrazné a rudé červánky (198)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '20. 10. 2026',
             misto: 'Bílina'
         },
         'fotka197': {
             popisek: 'Výrazné a rudé červánky (197)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '16. 10. 2026',
             misto: 'Olomouc'
         },
         'fotka196': {
             popisek: 'Halový kruh kolem Slunce (196)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '15. 10. 2026',
             misto: 'Bílina'
         },
         'fotka195': {
             popisek: 'Ranní červánky (195)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '15. 10. 2026',
             misto: 'Bílina'
         },
         'fotka194': {
             popisek: 'Podzimní barvy listů (194)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '15. 10. 2026',
             misto: 'Bílina'
         },
         'fotka193': {
             popisek: 'Podzimní barvy listů (193)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '08. 01. 2026',
             misto: 'Bílina'
         },
         'fotka192': {
             popisek: 'Slabé ranní červánky (192)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '08. 01. 2026',
             misto: 'Bílina'
         },
         'fotka191': {
             popisek: 'Halový sloup (191)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '08. 01. 2026',
             misto: 'Bílina'
         },
         'fotka190': {
             popisek: 'Pravé parhelium (190)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '08. 01. 2026',
             misto: 'Bílina'
         },
         'fotka189': {
             popisek: 'Levé parhelium (189)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '08. 01. 2026',
             misto: 'Bílina'
         },
         'fotka188': {
             popisek: 'Přízemní mlha a Měsíc (188)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '10. 10. 2026',
             misto: 'Most'
         },
         'fotka187': {
             popisek: 'Východ Slunce (187)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '09. 10. 2026',
             misto: 'Olomouc'
         },
         'fotka186': {
             popisek: 'Přízemní mlha (186)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '26. 12. 2025',
             misto: 'Rousínov'
         },
         'fotka185': {
             popisek: 'Levé i pravé parhelium (185)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '07. 10. 2026',
             misto: 'Olomouc'
         },
         'fotka184': {
             popisek: 'Levé parhelium (184)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '03. 07. 2026',
             misto: 'Štramberk'
         },
         'fotka183': {
             popisek: 'Krásný altocumulus (183)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '13. 08. 2026',
             misto: 'Olomouc'
         },
         'fotka182': {
             popisek: 'Krásný altocumulus (182)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka181': {
             popisek: 'Pravé parhelium (181)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka180': {
             popisek: 'Pravé parhelium (180)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka179': {
             popisek: 'Večerní červánky (179)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka178': {
             popisek: 'Nádherné barvy těsně před východem Slunce (178)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka177': {
             popisek: 'Vzdálené rudé červánky (177)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka176': {
             popisek: 'Zlatá hodinka (176)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka175': {
             popisek: 'Kousek duhy (175)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka174': {
             popisek: 'Zlatá hodinka (174)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka173': {
             popisek: 'Ráno u potoka (173)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '03. 10. 2026',
             misto: 'Rousínov'
         },
         'fotka172': {
             popisek: 'Výrazné krepuskulární paprsky (172)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '09. 08. 2026',
             misto: 'Rousínov'
         },
         'fotka171': {
             popisek: 'Večerní červánky (171)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '13. 08. 2025',
             misto: 'Rousínov'
         },
         'fotka170': {
             popisek: 'Večerní červánky (170)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '20. 07. 2026',
             misto: 'Rousínov'
         },
         'fotka169': {
             popisek: 'Večerní červánky (169)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '29. 01. 2025',
             misto: 'Rousínov'
         },
         'fotka168': {
             popisek: 'Nádherné a výrazné krepuskulární paprsky (168)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '26. 04. 2026',
             misto: 'Jihočeský kraj'
         },
         'fotka167': {
             popisek: 'Mammata v pásu (167)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '22. 10. 2026',
             misto: 'Bořeňská vyhlídka'
         },
         'fotka166': {
             popisek: 'Ranní červánky (166)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '22. 10. 2026',
             misto: 'Bořeňská vyhlídka'
         },
         'fotka165': {
             popisek: 'Před východem Slunce (165)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '22. 10. 2026',
             misto: 'Bořeňská vyhlídka'
         },
         'fotka164': {
             popisek: 'Před východem Slunce (164)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '22. 10. 2026',
             misto: 'Bořeňská vyhlídka'
         },
         'fotka163': {
             popisek: 'Krásné červánky před východem Slunce (163)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '22. 10. 2026',
             misto: 'Bořeňská vyhlídka'
         },
         'fotka162': {
             popisek: 'Výrazný lenticularis (162)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '16. 08. 2026',
             misto: 'Jihočeský kraj'
         },
         'fotka161': {
             popisek: 'Výrazný lenticularis (161)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '22. 10. 2026',
             misto: 'Bořeňská vyhlídka'
         },
         'fotka160': {
             popisek: 'Nasvícené mraky (160)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '12. 08. 2026',
             misto: 'Olomouc'
         },
         'fotka159': {
             popisek: 'Výrazné červánky při západu Slunce (159)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '20. 10. 2026',
             misto: 'Bílina'
         },
         'fotka158': {
             popisek: 'Shelf cloud na slabší bouřce (158)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '20. 10. 2026',
             misto: 'Bílina'
         },
         'fotka157': {
             popisek: 'Shelf cloud na slabší bouřce (157)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '16. 10. 2026',
             misto: 'Olomouc'
         },
         'fotka156': {
             popisek: 'Shelf cloud na slabší bouřce (156)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '15. 10. 2026',
             misto: 'Bílina'
         },
         'fotka155': {
             popisek: 'Výrazný pileus (155)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '15. 10. 2026',
             misto: 'Bílina'
         },
         'fotka154': {
             popisek: 'Výrazná irizace oblaků (154)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '15. 10. 2026',
             misto: 'Bílina'
         },
         'fotka153': {
             popisek: 'Bouřková mračna (153)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '08. 01. 2026',
             misto: 'Bílina'
         },
         'fotka152': {
             popisek: 'Levé parhelium (152)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '08. 01. 2026',
             misto: 'Bílina'
         },
         'fotka151': {
             popisek: 'Malá perseida (151)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '08. 01. 2026',
             misto: 'Bílina'
         },
         'fotka150': {
             popisek: 'Větší perseida (150)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '08. 01. 2026',
             misto: 'Bílina'
         },
         'fotka149': {
             popisek: 'Léto na Nákle (149)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '08. 01. 2026',
             misto: 'Bílina'
         },
         'fotka148': {
             popisek: 'Hvězdná obloha (148)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '10. 10. 2026',
             misto: 'Most'
         },
         'fotka147': {
             popisek: 'Menší pileus (147)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '09. 10. 2026',
             misto: 'Olomouc'
         },
         'fotka146': {
             popisek: 'Cirrocumulus (146)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '26. 12. 2025',
             misto: 'Rousínov'
         },
         'fotka145': {
             popisek: 'Nasvícené mraky (145)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '07. 10. 2026',
             misto: 'Olomouc'
         },
         'fotka144': {
             popisek: 'Downburst (144)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '03. 07. 2026',
             misto: 'Štramberk'
         },
         'fotka143': {
             popisek: 'Zvláštní mraky (143)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '13. 08. 2026',
             misto: 'Olomouc'
         },
         'fotka142': {
             popisek: 'Dvě mohutné kovadliny s přeháňkami (142)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka141': {
             popisek: 'Altocumulus a irizace (141)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka140': {
             popisek: 'Večerní červánky (140)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka139': {
             popisek: 'Večerní červánky (139)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka138': {
             popisek: 'Přicházející shelf cloud (138)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka137': {
             popisek: 'CG blesk (137)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka136': {
             popisek: 'Přicházející shelf cloud (136)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka135': {
             popisek: 'Slabá duha po bouřce (135)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka134': {
             popisek: 'CG blesk (134)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka133': {
             popisek: 'Žlutá tráva (důsledek extrémního sucha) (133)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '03. 10. 2026',
             misto: 'Rousínov'
         },
         'fotka132': {
             popisek: 'Žlutá tráva (důsledek extrémního sucha) (132)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '09. 08. 2026',
             misto: 'Rousínov'
         },
         'fotka131': {
             popisek: 'Halový jev kolem Slunce s mraky (131)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '13. 08. 2025',
             misto: 'Rousínov'
         },
         'fotka130': {
             popisek: 'Mohutný cumulonimbus (130)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '20. 07. 2026',
             misto: 'Rousínov'
         },
         'fotka129': {
             popisek: 'Mohutný cumulonimbus (129)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '29. 01. 2025',
             misto: 'Rousínov'
         },
         'fotka128': {
             popisek: 'Lenticularis (128)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '04. 03. 2025',
             misto: 'Rousínov'
         },
         'fotka127': {
             popisek: 'CG blesk (127)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '10. 05. 2024',
             misto: 'Rousínov'
         },
         'fotka126': {
             popisek: 'Barevný západ Slunce (126)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '10. 05. 2024',
             misto: 'Rousínov'
         },
         'fotka125': {
             popisek: 'Kovadlina z velmi silné bouřky (125)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '10. 05. 2024',
             misto: 'Rousínov'
         },
         'fotka124': {
             popisek: 'Výrazné krepuskulární paprsky (124)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '10. 05. 2024',
             misto: 'Rousínov'
         },
         'fotka123': {
             popisek: 'Nasvícené mraky (123)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '20. 01. 2026',
             misto: 'Rousínov'
         },
         'fotka122': {
             popisek: 'Nasvícené mraky a Měsíc (122)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '20. 01. 2026',
             misto: 'Rousínov'
         },
         'fotka121': {
             popisek: 'Výrazná přeháňka (121)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '27. 08. 2026',
             misto: 'Rousínov'
         },
         'fotka120': {
             popisek: 'Zvláštní tvar mraku (120)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '27. 08. 2026',
             misto: 'Rousínov'
         },
         'fotka119': {
             popisek: 'Halový jev kolem Slunce (119)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '11. 01. 2026',
             misto: 'Rousínov'
         },
         'fotka118': {
             popisek: 'Slabé červánky při západu Slunce (118)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '12. 07. 2026',
             misto: 'Rousínov'
         },
         'fotka117': {
             popisek: 'Slabé červánky při západu Slunce (117)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '27. 09. 2025',
             misto: 'Rousínov'
         },
         'fotka116': {
             popisek: 'Levé parhelium (116)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '27. 09. 2025',
             misto: 'Rousínov'
         },
         'fotka115': {
             popisek: 'CC blesk (115)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '27. 09. 2026',
             misto: 'Ressl'
         },
         'fotka114': {
             popisek: 'Krásný CC rozvětvený blesk (114)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '15. 08. 2026',
             misto: 'Protivanov'
         },
         'fotka113': {
             popisek: 'Hvězdná obloha (113)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '04. 09. 2026',
             misto: 'Olomouc'
         },
         'fotka112': {
             popisek: 'Halový jev kolem Slunce (112)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '19. 09. 2026',
             misto: 'Olomouc'
         },
         'fotka111': {
             popisek: 'Vycházející "paprsky" z duhy (111)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '02. 10. 2026',
             misto: 'Jihlava'
         },
         'fotka110': {
             popisek: 'Krásné červánky (110)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '01. 10. 2026',
             misto: 'Telč'
         },
         'fotka109': {
             popisek: 'Altocumulus a slabá irizace (109)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '01. 10. 2026',
             misto: 'Zhejral'
         },
         'fotka108': {
             popisek: 'Irizace mraků (108)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '24. 09. 2026',
             misto: 'Olomouc'
         },
         'fotka107': {
             popisek: 'Východ Slunce (107)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '24. 09. 2026',
             misto: 'Olomouc'
         },
         'fotka106': {
             popisek: 'Jarní ráno (106)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '21. 09. 2026',
             misto: 'Šumava'
         },
         'fotka105': {
             popisek: 'Talovín zimní (105)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '19. 08. 2026',
             misto: 'Kréta'
         },
         'fotka104': {
             popisek: 'Nádherná a přiblížená námraza na skle (104)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '11. 09. 2026',
             misto: 'Olomouc'
         },
         'fotka103': {
             popisek: 'Nádherná a přiblížená námraza na skle (103)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '15. 09. 2026',
             misto: 'Olomouc'
         },
         'fotka102': {
             popisek: 'Východ Slunce (102)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '05. 09. 2026',
             misto: 'Ressl'
         },
         'fotka101': {
             popisek: 'Ranní červánky (101)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '15. 08. 2026',
             misto: 'Ressl'
         },
         'fotka100': {
             popisek: 'Silné sněžení a sněhová pokrývka (100)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '20. 10. 2026',
             misto: 'Bílina'
         },
         'fotka99': {
             popisek: 'Silné sněžení a sněhová pokrývka (99)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '20. 10. 2026',
             misto: 'Bílina'
         },
         'fotka98': {
             popisek: 'Silné sněžení a sněhová pokrývka (98)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '16. 10. 2026',
             misto: 'Olomouc'
         },
         'fotka97': {
             popisek: 'Krásná vločka (97)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '15. 10. 2026',
             misto: 'Bílina'
         },
         'fotka96': {
             popisek: 'Ranní červánky (96)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '15. 10. 2026',
             misto: 'Bílina'
         },
         'fotka95': {
             popisek: 'Viditelné Slunce přes mraky (95)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '15. 10. 2026',
             misto: 'Bílina'
         },
         'fotka94': {
             popisek: 'Krásná námraza na skle (94)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '08. 01. 2026',
             misto: 'Bílina'
         },
         'fotka93': {
             popisek: 'Polární záře (93)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '08. 01. 2026',
             misto: 'Bílina'
         },
         'fotka92': {
             popisek: 'Polární záře (92)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '08. 01. 2026',
             misto: 'Bílina'
         },
         'fotka91': {
             popisek: 'Nádherná námraza na skle (91)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '08. 01. 2026',
             misto: 'Bílina'
         },
         'fotka90': {
             popisek: 'Nádherná námraza na skle (90)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '08. 01. 2026',
             misto: 'Bílina'
         },
@@ -2000,529 +2062,529 @@ function toggleTheme() {
         },
         'fotka88': {
             popisek: 'Silné sněžení a sněhová pokrývka (88)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '09. 10. 2026',
             misto: 'Olomouc'
         },
         'fotka87': {
             popisek: 'Výrazné červánky při západu Slunce (87)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '26. 12. 2025',
             misto: 'Rousínov'
         },
         'fotka86': {
             popisek: 'Krásné tvary vloček (86)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '07. 10. 2026',
             misto: 'Olomouc'
         },
         'fotka85': {
             popisek: 'Krásné tvary vloček (85)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '03. 07. 2026',
             misto: 'Štramberk'
         },
         'fotka84': {
             popisek: 'Krásný tvar vločky (84)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '13. 08. 2026',
             misto: 'Olomouc'
         },
         'fotka83': {
             popisek: 'Krásný tvar vločky (83)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka82': {
             popisek: 'Červánky při východu Slunce (82)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka81': {
             popisek: 'Zimní krajina s popraškem sněhu (81)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka80': {
             popisek: 'Krásné vlnité mraky (80)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka79': {
             popisek: 'Západ Slunce se slabými červánky (79)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka78': {
             popisek: 'Slabé červánky při východu Slunce (78)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka77': {
             popisek: 'Barevný západ Slunce (77)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka76': {
             popisek: 'Mrazivý západ Slunce (76)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka75': {
             popisek: 'Východ Slunce a mlha (75)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka74': {
             popisek: 'Superúplněk (74)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '03. 10. 2026',
             misto: 'Rousínov'
         },
         'fotka73': {
             popisek: 'Výrazné cirry (73)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '09. 08. 2026',
             misto: 'Rousínov'
         },
         'fotka72': {
             popisek: 'Výrazné a rudé červánky při východu Slunce (72)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '13. 08. 2025',
             misto: 'Rousínov'
         },
         'fotka71': {
             popisek: 'Slabé červánky (71)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '20. 07. 2026',
             misto: 'Rousínov'
         },
         'fotka70': {
             popisek: 'Jupiter s ostatními hvězdy (70)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '29. 01. 2025',
             misto: 'Rousínov'
         },
         'fotka69': {
             popisek: 'Západ Slunce (69)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '26. 04. 2026',
             misto: 'Jihočeský kraj'
         },
         'fotka68': {
             popisek: 'Virga (68)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '22. 10. 2026',
             misto: 'Bořeňská vyhlídka'
         },
         'fotka67': {
             popisek: 'Kousek duhy po silné přeháňce (67)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '22. 10. 2026',
             misto: 'Bořeňská vyhlídka'
         },
         'fotka66': {
             popisek: 'Dvojitá duha po silné přeháňce (66)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '22. 10. 2026',
             misto: 'Bořeňská vyhlídka'
         },
         'fotka65': {
             popisek: 'Halový sloup (65)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '22. 10. 2026',
             misto: 'Bořeňská vyhlídka'
         },
         'fotka64': {
             popisek: 'Výrazné levé i pravé parhelium (64)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '22. 10. 2026',
             misto: 'Bořeňská vyhlídka'
         },
         'fotka63': {
             popisek: 'Levé parhelium (63)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '16. 08. 2026',
             misto: 'Jihočeský kraj'
         },
         'fotka62': {
             popisek: 'Levé parhelium (62)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '22. 10. 2026',
             misto: 'Bořeňská vyhlídka'
         },
         'fotka61': {
             popisek: 'Výrazné červánky při západu Slunce (61)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '12. 08. 2026',
             misto: 'Olomouc'
         },
         'fotka60': {
             popisek: 'Virga (60)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '20. 10. 2026',
             misto: 'Bílina'
         },
         'fotka59': {
             popisek: 'Přeháňka s duhou (59)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '20. 10. 2026',
             misto: 'Bílina'
         },
         'fotka58': {
             popisek: 'Východ Slunce (58)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '16. 10. 2026',
             misto: 'Olomouc'
         },
         'fotka57': {
             popisek: 'Altocumulus a díra v mracích (fallstreak hole) (57)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '15. 10. 2026',
             misto: 'Bílina'
         },
         'fotka56': {
             popisek: 'Cirry (56)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '15. 10. 2026',
             misto: 'Bílina'
         },
         'fotka55': {
             popisek: 'Altocumulus (55)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '15. 10. 2026',
             misto: 'Bílina'
         },
         'fotka54': {
             popisek: 'Irizace mraků (54)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '08. 01. 2026',
             misto: 'Bílina'
         },
         'fotka53': {
             popisek: 'Slabé červánky (53)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '08. 01. 2026',
             misto: 'Bílina'
         },
         'fotka52': {
             popisek: 'Konjunkce Měsíce a Venuše (52)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '08. 01. 2026',
             misto: 'Bílina'
         },
         'fotka51': {
             popisek: 'Výraznější červánky a východ Slunce (51)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '08. 01. 2026',
             misto: 'Bílina'
         },
         'fotka50': {
             popisek: 'Výraznější červánky před východem Slunce (50)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '08. 01. 2026',
             misto: 'Bílina'
         },
         'fotka49': {
             popisek: 'Výraznější červánky před východem Slunce (49)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '10. 10. 2026',
             misto: 'Most'
         },
         'fotka48': {
             popisek: 'Krásný altocumulus (48)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '09. 10. 2026',
             misto: 'Olomouc'
         },
         'fotka47': {
             popisek: 'Červánky a západ Slunce (47)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '26. 12. 2025',
             misto: 'Rousínov'
         },
         'fotka46': {
             popisek: 'Mammata (46)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '07. 10. 2026',
             misto: 'Olomouc'
         },
         'fotka45': {
             popisek: 'Nádherný západ Slunce a červánky (45)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '03. 07. 2026',
             misto: 'Štramberk'
         },
         'fotka44': {
             popisek: 'Červánky při východu Slunce (44)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '13. 08. 2026',
             misto: 'Olomouc'
         },
         'fotka43': {
             popisek: 'Krepuskulární paprsky a západ Slunce (43)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka42': {
             popisek: 'Zatmění Měsíce (42)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka41': {
             popisek: 'Východ Měsíce (41)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka40': {
             popisek: 'Východ Slunce (40)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka39': {
             popisek: 'Východ Slunce (39)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka38': {
             popisek: 'Východ Slunce (38)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka37': {
             popisek: 'Krepuskulární paprsky (37)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka36': {
             popisek: 'Lenticularis ve tvaru UFO (36)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka35': {
             popisek: 'Altocumulus (35)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '31. 12. 2024',
             misto: 'Bílina'
         },
         'fotka34': {
             popisek: 'Nasvícené mraky (34)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '03. 10. 2026',
             misto: 'Rousínov'
         },
         'fotka33': {
             popisek: 'Barevný západ Slunce (33)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '09. 08. 2026',
             misto: 'Rousínov'
         },
         'fotka32': {
             popisek: 'Altocumulus (32)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '13. 08. 2025',
             misto: 'Rousínov'
         },
         'fotka31': {
             popisek: 'Krepuskulární paprsky (31)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '20. 07. 2026',
             misto: 'Rousínov'
         },
         'fotka30': {
             popisek: 'Konjunkce Venuše a Jupitera (30)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '29. 01. 2025',
             misto: 'Rousínov'
         },
         'fotka29': {
             popisek: 'Lenticularis (29)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '04. 03. 2025',
             misto: 'Rousínov'
         },
         'fotka28': {
             popisek: 'Altocumulus (28)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '10. 05. 2024',
             misto: 'Rousínov'
         },
         'fotka27': {
             popisek: 'Altocumulus (27)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '10. 05. 2024',
             misto: 'Rousínov'
         },
         'fotka26': {
             popisek: 'Barevný západ Slunce (26)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '10. 05. 2024',
             misto: 'Rousínov'
         },
         'fotka25': {
             popisek: 'Cumulonimbus s bouřkou (25)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '10. 05. 2024',
             misto: 'Rousínov'
         },
         'fotka24': {
             popisek: 'Dvojitý pileus (24)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '20. 01. 2026',
             misto: 'Rousínov'
         },
         'fotka23': {
             popisek: 'CG blesk (23)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '20. 01. 2026',
             misto: 'Rousínov'
         },
         'fotka22': {
             popisek: 'Výraznější pileus (22)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '27. 08. 2026',
             misto: 'Rousínov'
         },
         'fotka21': {
             popisek: 'Výraznější pileus (21)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '27. 08. 2026',
             misto: 'Rousínov'
         },
         'fotka20': {
             popisek: 'CC blesk (20)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '11. 01. 2026',
             misto: 'Rousínov'
         },
         'fotka19': {
             popisek: 'CC blesk (19)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '12. 07. 2026',
             misto: 'Rousínov'
         },
         'fotka18': {
             popisek: 'Výrazná duha po bouřce (18)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '27. 09. 2025',
             misto: 'Rousínov'
         },
         'fotka17': {
             popisek: 'CC blesk (17)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '27. 09. 2025',
             misto: 'Rousínov'
         },
         'fotka16': {
             popisek: 'Bouřka s pásy srážek (16)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '27. 09. 2026',
             misto: 'Ressl'
         },
         'fotka15': {
             popisek: 'Duha po bouřce (15)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '15. 08. 2026',
             misto: 'Protivanov'
         },
         'fotka14': {
             popisek: 'Duha po bouřce (14)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '04. 09. 2026',
             misto: 'Olomouc'
         },
         'fotka13': {
             popisek: 'Lenticularis (13)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '19. 09. 2026',
             misto: 'Olomouc'
         },
         'fotka12': {
             popisek: 'Pileus (12)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '02. 10. 2026',
             misto: 'Jihlava'
         },
         'fotka11': {
             popisek: 'Červánky při západu Slunce (11)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '01. 10. 2026',
             misto: 'Telč'
         },
         'fotka10': {
             popisek: 'Kupovitá bouřková oblačnost (10)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '01. 10. 2026',
             misto: 'Zhejral'
         },
         'fotka9': {
             popisek: 'Duha po bouřce (9)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '24. 09. 2026',
             misto: 'Olomouc'
         },
         'fotka8': {
             popisek: 'Lenticularis ve tvaru UFO (8)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '24. 09. 2026',
             misto: 'Olomouc'
         },
         'fotka7': {
             popisek: 'Sedmikráska (7)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '21. 09. 2026',
             misto: 'Šumava'
         },
         'fotka6': {
             popisek: 'Námraza na okně (6)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '19. 08. 2026',
             misto: 'Kréta'
         },
         'fotka5': {
             popisek: 'Velmi výrazné červánky při východu Slunce (5)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '11. 09. 2026',
             misto: 'Olomouc'
         },
         'fotka4': {
             popisek: 'Zbarvený roll cloud při západu Slunce (4)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '15. 09. 2026',
             misto: 'Olomouc'
         },
         'fotka3': {
             popisek: 'Jinovatka na listech (3)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '05. 09. 2026',
             misto: 'Ressl'
         },
         'fotka2': {
             popisek: 'Mlha nad potokem (2)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '15. 08. 2026',
             misto: 'Ressl'
         },
         'fotka1': {
             popisek: 'Východ Slunce (1)',
-            autor: 'Tadeas',
+            autor: 'Tadeáš',
             datum: '',
             misto: ''
         }
@@ -2530,7 +2592,7 @@ function toggleTheme() {
 
     // 2. Automaticky vytvoříme seznam všech složek od 1 do 33
     const slozky = [];
-    for (let i = 1; i <= 206; i++) {
+    for (let i = 1; i <= 213; i++) {
         let nazevSlozky = 'fotka' + i;
         
         let info = detailyFotak[nazevSlozky] || {
@@ -2608,11 +2670,20 @@ footer.style.maxWidth = '20000px';
 footer.style.width = '100%';
 footer.style.margin = '25px auto 0px auto';
 footer.style.boxSizing = 'border-box';
-footer.style.textAlign = 'center';
 footer.style.padding = '20px';
 footer.style.color = '#8b949e';
 footer.style.fontSize = '1rem';
-footer.innerHTML = '© 2026 MeteoInfo - Všechna práva vyhrazena';
+footer.style.display = 'flex';
+footer.style.alignItems = 'center';
+footer.style.justifyContent = 'space-between';
+footer.style.flexWrap = 'wrap';
+footer.style.gap = '12px';
+
+footer.innerHTML = `
+  <a href="https://www.meteoinfo.cz/pocasi-pro-weby/" style="color: var(--text-accent, #38bdf8); text-decoration: none; font-weight: 600;">Počasí pro weby</a>
+  <span style="flex: 1; text-align: center;">© 2026 MeteoInfo - Všechna práva vyhrazena</span>
+  <span style="width: 110px;"></span>
+`;
 
 document.body.appendChild(footer);
 </script>
