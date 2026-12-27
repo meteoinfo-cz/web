@@ -1312,6 +1312,36 @@ function toggleTheme() {
 <script>
     // 1. Zde si u fotek můžeš nastavit vlastní popisek, autor, datum a místo
     const detailyFotak = {
+        'fotka88': {
+            popisek: 'Mlhovina v Orionu (88)',
+            autor: 'Pavel Čalkovský',
+            datum: '22. 11. 2026',
+            misto: 'Rousínov'
+        },
+        'fotka87': {
+            popisek: 'Bodeho a Doutníková galaxie (87)',
+            autor: 'Pavel Čalkovský',
+            datum: '01. 12. 2026',
+            misto: 'Rousínov'
+        },
+        'fotka86': {
+            popisek: 'Mlhovina Koňská hlava (86)',
+            autor: 'Pavel Čalkovský',
+            datum: '19. 12. 2026',
+            misto: 'Rousínov'
+        },
+        'fotka85': {
+            popisek: 'Plejády (85)',
+            autor: 'Pavel Čalkovský',
+            datum: '25. 12. 2026',
+            misto: 'Rousínov'
+        },
+        'fotka84': {
+            popisek: 'Galaxie v Andromedě (84)',
+            autor: 'Pavel Čalkovský',
+            datum: '25. 12. 2026',
+            misto: 'Rousínov'
+        },
         'fotka83': {
             popisek: 'Ranní obloha s vysokou oblačností (83)',
             autor: 'Vivi',
@@ -1813,7 +1843,7 @@ function toggleTheme() {
     };
 
     const slozky = [];
-    for (let i = 1; i <= 83; i++) {
+    for (let i = 1; i <= 88; i++) {
         let nazevSlozky = 'fotka' + i;
         
         let info = detailyFotak[nazevSlozky] || {
