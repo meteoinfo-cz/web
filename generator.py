@@ -3,12 +3,11 @@ import json
 import re
 
 MOJE_DOMENA = "https://www.meteoinfo.cz"
-
 BASE_DIR = Path(__file__).resolve().parent
 vystup_cesta = BASE_DIR / "web"
 
 
-def najdi_sablonu() -> Path:
+def najdi_sablonu():
     kandidati = [
         BASE_DIR / "sablona.html",
         BASE_DIR.parent / "sablona.html",
@@ -19,11 +18,7 @@ def najdi_sablonu() -> Path:
     for cesta in kandidati:
         if cesta.is_file():
             return cesta
-
-    hledano = "\n".join(f" - {c}" for c in kandidati)
-    raise FileNotFoundError(
-        f"Soubor sablona.html se nenašel ani na jedné z cest:\n{hledano}"
-    )
+    return None
 
 
 def vytvor_slug(text: str) -> str:
@@ -41,8 +36,11 @@ def vytvor_slug(text: str) -> str:
 
 def main() -> None:
     sablona_cesta = najdi_sablonu()
-    print(f"Používám šablonu: {sablona_cesta}")
+    if sablona_cesta is None:
+        print("INFO: sablona.html nenalezena, generování měst se přeskakuje.")
+        return
 
+    print(f"Používám šablonu: {sablona_cesta}")
     puvodni_kod = sablona_cesta.read_text(encoding="utf-8")
 
     vzor = r'\{\s*"n"\s*:\s*"([^"]+)"\s*,\s*"la"\s*:\s*([0-9.]+)\s*,\s*"lo"\s*:\s*([0-9.]+)'
@@ -68,7 +66,6 @@ def main() -> None:
             .replace("{{MESTO}}", m_jmeno)
             .replace("{{MESTO_URL}}", m_slug)
         )
-
         (mesto_slozky_cesta / "index.html").write_text(upraveny_html, encoding="utf-8")
 
         mesta_pro_json.append({
@@ -84,7 +81,6 @@ def main() -> None:
         })
 
     vystup_cesta.mkdir(parents=True, exist_ok=True)
-
     (vystup_cesta / "mesta.json").write_text(
         json.dumps(mesta_pro_json, ensure_ascii=False),
         encoding="utf-8",
@@ -97,7 +93,6 @@ def main() -> None:
         + "\n</urlset>"
     )
     (vystup_cesta / "sitemap.xml").write_text(sitemap_vysledek, encoding="utf-8")
-
     print("HOTOVO ULOŽENO!")
 
 
