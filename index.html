@@ -1537,9 +1537,10 @@ Neuteče vám žádná bouřka, sněžení ani silný vítr. Sledujte aktuální
     width: 100%;
     max-width: 100%;
     overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
     scroll-behavior: smooth;
     cursor: default;
-    touch-action: pan-y;
+    touch-action: pan-x pan-y;
     user-select: none;
     -webkit-user-select: none;
     padding: 4px 2px 12px 2px;
@@ -1763,7 +1764,9 @@ Neuteče vám žádná bouřka, sněžení ani silný vítr. Sledujte aktuální
     let isPointerDown = false;
     let hasDragged = false;
     let startX = 0;
+    let startY = 0;
     let startScrollLeft = 0;
+    let touchAxis = null; // "x" | "y" | null
 
     const clearSelection = () => {
       const sel = window.getSelection ? window.getSelection() : null;
@@ -1773,6 +1776,7 @@ Neuteče vám žádná bouřka, sněžení ani silný vítr. Sledujte aktuální
     const stopDragging = () => {
       if (!isPointerDown) return;
       isPointerDown = false;
+      touchAxis = null;
       wrapEl.classList.remove("is-dragging");
       if (hasDragged) {
         clearSelection();
@@ -1780,11 +1784,13 @@ Neuteče vám žádná bouřka, sněžení ani silný vítr. Sledujte aktuální
       }
     };
 
+    // PC myš
     wrapEl.addEventListener("mousedown", (e) => {
       if (e.button !== 0) return;
       isPointerDown = true;
       hasDragged = false;
       startX = e.clientX;
+      startY = e.clientY;
       startScrollLeft = wrapEl.scrollLeft;
       clearSelection();
     });
@@ -1805,6 +1811,39 @@ Neuteče vám žádná bouřka, sněžení ani silný vítr. Sledujte aktuální
 
     window.addEventListener("mouseup", stopDragging);
     window.addEventListener("blur", stopDragging);
+
+    // Mobil / dotyk
+    wrapEl.addEventListener("touchstart", (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      isPointerDown = true;
+      hasDragged = false;
+      touchAxis = null;
+      startX = t.clientX;
+      startY = t.clientY;
+      startScrollLeft = wrapEl.scrollLeft;
+    }, { passive: true });
+
+    wrapEl.addEventListener("touchmove", (e) => {
+      if (!isPointerDown || !e.touches || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const dx = t.clientX - startX;
+      const dy = t.clientY - startY;
+
+      if (!touchAxis && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+        touchAxis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      }
+
+      if (touchAxis === "x") {
+        hasDragged = true;
+        wrapEl.classList.add("is-dragging");
+        wrapEl.scrollLeft = startScrollLeft - dx;
+        if (e.cancelable) e.preventDefault();
+      }
+    }, { passive: false });
+
+    wrapEl.addEventListener("touchend", stopDragging, { passive: true });
+    wrapEl.addEventListener("touchcancel", stopDragging, { passive: true });
 
     wrapEl.addEventListener("click", (e) => {
       if (hasDragged) {
